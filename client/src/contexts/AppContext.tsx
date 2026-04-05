@@ -384,13 +384,20 @@ export function AppProvider({ children }: { children: ReactNode }) {
       }));
 
       state.tg?.HapticFeedback?.impactOccurred("light");
-    } catch (e) {
-      console.error(e);
+    } catch (e: unknown) {
+      const err = e as Error;
+      const isBackendDown = err.message?.includes("Backend unavailable") || err.message?.includes("Failed to fetch");
+      console.warn("[Kaza] Scan failed:", err.message);
       setState((s) => ({
         ...s,
-        badge: tr("loadError"),
+        badge: isBackendDown ? tr("backendUnavailable") : tr("loadError"),
         isScanning: false,
       }));
+      // Show alert in Telegram or browser
+      const alertMsg = isBackendDown ? tr("backendUnavailableAlert") : tr("loadErrorAlert");
+      if (state.tg?.showAlert) {
+        state.tg.showAlert(alertMsg);
+      }
     }
   }, [state.profile, state.subscriberKey, state.source, state.tg, tr]);
 
