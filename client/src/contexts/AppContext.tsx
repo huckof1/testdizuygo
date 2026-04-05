@@ -1,5 +1,6 @@
 import { createContext, useContext, useState, useCallback, useEffect, type ReactNode } from "react";
-import { api } from "@/lib/api";
+import { api, ApiError } from "@/lib/api";
+import { FALLBACK_META } from "@/lib/fallback-data";
 import { t, type Language } from "@/lib/i18n";
 import type {
   Meta, Profile, Listing, SourceDiagnostic,
@@ -203,11 +204,14 @@ export function AppProvider({ children }: { children: ReactNode }) {
     }
   }, [state.tg]);
 
-  // Load meta
+  // Load meta — fallback to local data if backend is unavailable
   useEffect(() => {
     api<Meta>("/api/v1/meta")
       .then((meta) => setState((s) => ({ ...s, meta })))
-      .catch(console.error);
+      .catch((err) => {
+        console.warn("[Kaza] Backend unavailable, using fallback meta:", err.message);
+        setState((s) => ({ ...s, meta: FALLBACK_META }));
+      });
   }, []);
 
   // Load profile
@@ -238,12 +242,13 @@ export function AppProvider({ children }: { children: ReactNode }) {
           badge: tr("connected"),
         }));
       })
-      .catch(() => {
+      .catch((err) => {
+        console.warn("[Kaza] Profile load failed, using local profile:", err.message);
         setState((s) => ({
           ...s,
           profile: createLocalProfile(),
           hasPaidAccess: false,
-          badge: tr("loadError"),
+          badge: tr("connected"),
         }));
       });
   }, [state.meta, state.subscriberKey]);

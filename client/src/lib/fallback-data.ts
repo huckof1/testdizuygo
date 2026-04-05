@@ -1,0 +1,55 @@
+import type { Meta } from "./types";
+
+/**
+ * Fallback meta data used when the backend API is unavailable.
+ * This allows the Mini App to render correctly in standalone / demo mode.
+ */
+export const FALLBACK_META: Meta = {
+  sources: ["olx", "krisha", "kn"],
+  languages: ["ru", "kk", "en"],
+  popular_cities: [
+    { code: "almaty", labels: { ru: "Алматы", kk: "Алматы", en: "Almaty" } },
+    { code: "astana", labels: { ru: "Астана", kk: "Астана", en: "Astana" } },
+    { code: "shymkent", labels: { ru: "Шымкент", kk: "Шымкент", en: "Shymkent" } },
+    { code: "karaganda", labels: { ru: "Караганда", kk: "Қарағанды", en: "Karaganda" } },
+    { code: "aktobe", labels: { ru: "Актобе", kk: "Ақтөбе", en: "Aktobe" } },
+    { code: "atyrau", labels: { ru: "Атырау", kk: "Атырау", en: "Atyrau" } },
+  ],
+  cities: [
+    { code: "almaty", labels: { ru: "Алматы", kk: "Алматы", en: "Almaty" } },
+    { code: "astana", labels: { ru: "Астана", kk: "Астана", en: "Astana" } },
+    { code: "shymkent", labels: { ru: "Шымкент", kk: "Шымкент", en: "Shymkent" } },
+    { code: "karaganda", labels: { ru: "Караганда", kk: "Қарағанды", en: "Karaganda" } },
+    { code: "aktobe", labels: { ru: "Актобе", kk: "Ақтөбе", en: "Aktobe" } },
+    { code: "atyrau", labels: { ru: "Атырау", kk: "Атырау", en: "Atyrau" } },
+    { code: "pavlodar", labels: { ru: "Павлодар", kk: "Павлодар", en: "Pavlodar" } },
+    { code: "ust-kamenogorsk", labels: { ru: "Усть-Каменогорск", kk: "Өскемен", en: "Ust-Kamenogorsk" } },
+    { code: "semey", labels: { ru: "Семей", kk: "Семей", en: "Semey" } },
+    { code: "kostanay", labels: { ru: "Костанай", kk: "Қостанай", en: "Kostanay" } },
+    { code: "petropavlovsk", labels: { ru: "Петропавловск", kk: "Петропавл", en: "Petropavlovsk" } },
+    { code: "oral", labels: { ru: "Уральск", kk: "Орал", en: "Oral" } },
+    { code: "taraz", labels: { ru: "Тараз", kk: "Тараз", en: "Taraz" } },
+    { code: "aktau", labels: { ru: "Актау", kk: "Ақтау", en: "Aktau" } },
+    { code: "kyzylorda", labels: { ru: "Кызылорда", kk: "Қызылорда", en: "Kyzylorda" } },
+    { code: "taldykorgan", labels: { ru: "Талдыкорган", kk: "Талдықорған", en: "Taldykorgan" } },
+    { code: "ekibastuz", labels: { ru: "Экибастуз", kk: "Екібастұз", en: "Ekibastuz" } },
+    { code: "temirtau", labels: { ru: "Темиртау", kk: "Теміртау", en: "Temirtau" } },
+    { code: "turkestan", labels: { ru: "Туркестан", kk: "Түркістан", en: "Turkestan" } },
+    { code: "rudny", labels: { ru: "Рудный", kk: "Рудный", en: "Rudny" } },
+    { code: "zhezkazgan", labels: { ru: "Жезказган", kk: "Жезқазған", en: "Zhezkazgan" } },
+    { code: "balkhash", labels: { ru: "Балхаш", kk: "Балқаш", en: "Balkhash" } },
+    { code: "kentau", labels: { ru: "Кентау", kk: "Кентау", en: "Kentau" } },
+    { code: "satpayev", labels: { ru: "Сатпаев", kk: "Сәтбаев", en: "Satpayev" } },
+    { code: "ridder", labels: { ru: "Риддер", kk: "Риддер", en: "Ridder" } },
+    { code: "stepnogorsk", labels: { ru: "Степногорск", kk: "Степногорск", en: "Stepnogorsk" } },
+    { code: "kokshetau", labels: { ru: "Кокшетау", kk: "Көкшетау", en: "Kokshetau" } },
+    { code: "zhanaozen", labels: { ru: "Жанаозен", kk: "Жаңаөзен", en: "Zhanaozen" } },
+    { code: "saran", labels: { ru: "Сарань", kk: "Саран", en: "Saran" } },
+    { code: "shakhtinsk", labels: { ru: "Шахтинск", kk: "Шахтинск", en: "Shakhtinsk" } },
+    { code: "arkalyk", labels: { ru: "Аркалык", kk: "Арқалық", en: "Arkalyk" } },
+    { code: "lisakovsk", labels: { ru: "Лисаковск", kk: "Лисаковск", en: "Lisakovsk" } },
+    { code: "karatau", labels: { ru: "Каратау", kk: "Қаратау", en: "Karatau" } },
+    { code: "konayev", labels: { ru: "Конаев", kk: "Қонаев", en: "Konayev" } },
+    { code: "kapchagay", labels: { ru: "Капчагай", kk: "Қапшағай", en: "Kapchagay" } },
+  ],
+};
