@@ -91,7 +91,7 @@
   --sidebar-border: oklch(1 0 0 / 8%);
   --sidebar-ring: oklch(0.82 0.16 75 / 40%);
 
-  /* Kaza custom tokens */
+  /* UYGO custom tokens */
   --kaza-amber: oklch(0.82 0.16 75);
   --kaza-amber-glow: oklch(0.82 0.16 75 / 25%);
   --kaza-amber-soft: oklch(0.82 0.16 75 / 12%);

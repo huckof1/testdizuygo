@@ -3,7 +3,7 @@ export type Language = "ru" | "kk" | "en";
 const I18N: Record<Language, Record<string, string>> = {
   ru: {
     introEyebrow: "Поиск квартир",
-    brandTitle: "Kaza Без Лишнего",
+    brandTitle: "UYGO",
     introText: "Аренда без кнопочного хаоса. На первом экране только два действия: открыть платный доступ или быстро попробовать бесплатно.",
     introLanguage: "Язык",
     pay: "Оплатить",
@@ -122,7 +122,7 @@ const I18N: Record<Language, Record<string, string>> = {
   },
   kk: {
     introEyebrow: "Пәтер іздеу",
-    brandTitle: "Kaza Без Лишнего",
+    brandTitle: "UYGO",
     introText: "Пәтер іздеу артық батырмасыз. Бірінші экранда екі ғана әрекет бар: ақылы қолжетімділікті ашу немесе тегін сынап көру.",
     introLanguage: "Тіл",
     pay: "Төлеу",
@@ -241,7 +241,7 @@ const I18N: Record<Language, Record<string, string>> = {
   },
   en: {
     introEyebrow: "Apartment Search",
-    brandTitle: "Kaza Без Лишнего",
+    brandTitle: "UYGO",
     introText: "Rent search without button clutter. The first screen has only two actions: pay for access or try the free mode.",
     introLanguage: "Language",
     pay: "Pay",

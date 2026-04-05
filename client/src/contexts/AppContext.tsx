@@ -88,7 +88,7 @@ function resolveSubscriberKey(tg: NonNullable<typeof window.Telegram>['WebApp'] 
   if (tgUserId) return String(tgUserId);
   const urlValue = new URLSearchParams(window.location.search).get("subscriber_key") ?? "";
   if (urlValue) return urlValue;
-  return localStorage.getItem("kaza-miniapp-subscriber-key") || "";
+  return localStorage.getItem("uygo-subscriber-key") || "";
 }
 
 function createLocalProfile(): Profile {
@@ -209,7 +209,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     api<Meta>("/api/v1/meta")
       .then((meta) => setState((s) => ({ ...s, meta })))
       .catch((err) => {
-        console.warn("[Kaza] Backend unavailable, using fallback meta:", err.message);
+        console.warn("[UYGO] Backend unavailable, using fallback meta:", err.message);
         setState((s) => ({ ...s, meta: FALLBACK_META }));
       });
   }, []);
@@ -227,7 +227,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       }));
       return;
     }
-    localStorage.setItem("kaza-miniapp-subscriber-key", key);
+    localStorage.setItem("uygo-subscriber-key", key);
     api<ProfileResponse>(`/api/v1/profiles/${encodeURIComponent(key)}`)
       .then((data) => {
         const profile = { ...data.profile, owner_only: false };
@@ -243,7 +243,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
         }));
       })
       .catch((err) => {
-        console.warn("[Kaza] Profile load failed, using local profile:", err.message);
+        console.warn("[UYGO] Profile load failed, using local profile:", err.message);
         setState((s) => ({
           ...s,
           profile: createLocalProfile(),
@@ -387,7 +387,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     } catch (e: unknown) {
       const err = e as Error;
       const isBackendDown = err.message?.includes("Backend unavailable") || err.message?.includes("Failed to fetch");
-      console.warn("[Kaza] Scan failed:", err.message);
+      console.warn("[UYGO] Scan failed:", err.message);
       setState((s) => ({
         ...s,
         badge: isBackendDown ? tr("backendUnavailable") : tr("loadError"),
