@@ -30,30 +30,29 @@ export default function ResultsPanel() {
         animate={{ opacity: 1 }}
         className="relative flex flex-col items-center justify-center min-h-[60dvh] px-6 py-12"
       >
-        <div className="floating-orb floating-orb-2" style={{ opacity: 0.3 }} />
         <motion.div
           initial={{ y: 30, opacity: 0, scale: 0.95 }}
           animate={{ y: 0, opacity: 1, scale: 1 }}
           transition={spring}
-          className="glass-panel-strong p-10 text-center max-w-[340px] relative z-10"
+          className="glass-panel p-10 text-center max-w-[340px] relative z-10"
         >
           <div className="relative z-10 flex flex-col items-center gap-5">
             <motion.div
               animate={{ y: [0, -6, 0] }}
               transition={{ duration: 3, repeat: Infinity, ease: "easeInOut" }}
-              className="w-16 h-16 rounded-2xl bg-[oklch(0.82_0.16_75/10%)] border border-[oklch(0.82_0.16_75/20%)] flex items-center justify-center"
+              className="w-16 h-16 rounded-2xl bg-[rgba(234,179,8,0.1)] border border-[rgba(234,179,8,0.2)] flex items-center justify-center"
             >
-              <Search className="w-7 h-7 text-[oklch(0.82_0.16_75)]" />
+              <Search className="w-7 h-7 text-amber-400" />
             </motion.div>
             <div>
               <h3 className="text-lg font-bold">{t("emptyTitle")}</h3>
-              <p className="mt-2 text-sm text-[oklch(0.55_0.015_260)] leading-relaxed">{t("emptySubtitle")}</p>
+              <p className="mt-2 text-sm leading-relaxed" style={{ color: "var(--text-secondary)" }}>{t("emptySubtitle")}</p>
             </div>
             <motion.button
               whileHover={{ scale: 1.03 }}
               whileTap={{ scale: 0.97 }}
               onClick={handleGoFilter}
-              className="btn-primary px-8 py-3 text-sm rounded-2xl"
+              className="glass-btn glass-btn-primary flex items-center gap-2 px-8 py-3 text-sm"
             >
               <Filter className="w-4 h-4" />
               {t("goToFilter")}
@@ -71,8 +70,6 @@ export default function ResultsPanel() {
       transition={{ duration: 0.4 }}
       className="relative pb-32"
     >
-      <div className="floating-orb floating-orb-1" style={{ opacity: 0.3 }} />
-
       {/* Header */}
       <motion.div
         initial={{ y: 20, opacity: 0 }}
@@ -80,12 +77,12 @@ export default function ResultsPanel() {
         transition={{ ...spring, delay: 0.1 }}
         className="px-5 pt-8 pb-4 relative z-10"
       >
-        <p className="eyebrow">{t("resultsKicker")}</p>
+        <p className="text-[11px] font-bold tracking-[0.2em] uppercase text-amber-400/80">{t("resultsKicker")}</p>
         <h2 className="mt-2 text-[28px] font-extrabold tracking-[-0.03em] leading-tight">
           {t("resultsTitle")}
         </h2>
         {badge && (
-          <p className="mt-1 text-sm text-[oklch(0.55_0.015_260)] font-mono">{badge}</p>
+          <p className="mt-1 text-sm font-mono" style={{ color: "var(--text-secondary)" }}>{badge}</p>
         )}
       </motion.div>
 
@@ -100,8 +97,9 @@ export default function ResultsPanel() {
           <div className="flex gap-2 overflow-x-auto pb-1 scrollbar-none">
             <motion.button
               whileTap={{ scale: 0.93 }}
+              whileHover={{ scale: 1.04 }}
               onClick={() => setSource("all")}
-              className={`chip flex-shrink-0 ${source === "all" ? "active" : ""}`}
+              className={`glass-chip flex-shrink-0 ${source === "all" ? "active" : ""}`}
             >
               {t("allSources")}
             </motion.button>
@@ -109,8 +107,9 @@ export default function ResultsPanel() {
               <motion.button
                 key={s}
                 whileTap={{ scale: 0.93 }}
+                whileHover={{ scale: 1.04 }}
                 onClick={() => setSource(s)}
-                className={`chip flex-shrink-0 ${source === s ? "active" : ""}`}
+                className={`glass-chip flex-shrink-0 ${source === s ? "active" : ""}`}
               >
                 {s.toUpperCase()}
               </motion.button>
@@ -138,27 +137,30 @@ export default function ResultsPanel() {
         transition={{ ...spring, delay: 0.25 }}
         className="px-5 mb-5 relative z-10"
       >
-        <div className="pill-toggle">
+        <div className="flex gap-2">
           <motion.button
-            whileTap={{ scale: 0.95 }}
+            whileTap={{ scale: 0.93 }}
+            whileHover={{ scale: 1.04 }}
             onClick={() => setActiveResultsTab("listings")}
-            className={`pill-toggle-item ${activeResultsTab === "listings" ? "active" : ""}`}
+            className={`glass-chip flex-1 justify-center py-2.5 font-semibold ${activeResultsTab === "listings" ? "active" : ""}`}
           >
             {t("tabListings")}
             {listings.length > 0 && <span className="ml-1 text-xs opacity-70">({listings.length})</span>}
           </motion.button>
           <motion.button
-            whileTap={{ scale: 0.95 }}
+            whileTap={{ scale: 0.93 }}
+            whileHover={{ scale: 1.04 }}
             onClick={() => setActiveResultsTab("alerts")}
-            className={`pill-toggle-item ${activeResultsTab === "alerts" ? "active" : ""}`}
+            className={`glass-chip flex-1 justify-center py-2.5 font-semibold ${activeResultsTab === "alerts" ? "active" : ""}`}
           >
             {t("tabAlerts")}
             {alerts.length > 0 && <span className="ml-1 text-xs opacity-70">({alerts.length})</span>}
           </motion.button>
           <motion.button
-            whileTap={{ scale: 0.95 }}
+            whileTap={{ scale: 0.93 }}
+            whileHover={{ scale: 1.04 }}
             onClick={() => setActiveResultsTab("diagnostics")}
-            className={`pill-toggle-item ${activeResultsTab === "diagnostics" ? "active" : ""}`}
+            className={`glass-chip flex-1 justify-center py-2.5 font-semibold ${activeResultsTab === "diagnostics" ? "active" : ""}`}
           >
             <Activity className="w-3.5 h-3.5 inline mr-1" />
             {t("tabDiagnostics")}
@@ -173,7 +175,7 @@ export default function ResultsPanel() {
           animate={{ opacity: 1 }}
           className="px-5 py-8 text-center relative z-10"
         >
-          <p className="text-sm text-[oklch(0.5_0.015_260)]">{t("ownerLanePickPrompt")}</p>
+          <p className="text-sm" style={{ color: "var(--text-secondary)" }}>{t("ownerLanePickPrompt")}</p>
         </motion.div>
       )}
 
@@ -227,20 +229,20 @@ export default function ResultsPanel() {
             exit={{ opacity: 0 }}
             className="fixed inset-0 z-40 flex items-center justify-center"
           >
-            <div className="absolute inset-0 bg-[oklch(0.04_0.02_260/70%)] backdrop-blur-xl" />
+            <div className="absolute inset-0 bg-[rgba(3,7,18,0.7)] backdrop-blur-xl" />
             <motion.div
               initial={{ scale: 0.9, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
               transition={spring}
-              className="glass-panel-strong p-8 text-center relative z-10"
+              className="glass-panel p-8 text-center relative z-10"
             >
               <div className="relative z-10 flex flex-col items-center gap-4">
                 <motion.div
                   animate={{ rotate: 360 }}
                   transition={{ duration: 2, repeat: Infinity, ease: "linear" }}
-                  className="w-12 h-12 rounded-full border-2 border-[oklch(1_0_0/10%)] border-t-[oklch(0.82_0.16_75)]"
+                  className="w-12 h-12 rounded-full border-2 border-[rgba(255,255,255,0.1)] border-t-amber-400"
                 />
-                <p className="text-sm font-semibold text-[oklch(0.7_0.015_260)]">{t("scanning")}</p>
+                <p className="text-sm font-semibold" style={{ color: "var(--text-secondary)" }}>{t("scanning")}</p>
               </div>
             </motion.div>
           </motion.div>
@@ -258,8 +260,8 @@ function EmptyList({ message }: { message: string }) {
       className="glass-panel p-10 text-center"
     >
       <div className="relative z-10 flex flex-col items-center gap-4">
-        <Inbox className="w-10 h-10 text-[oklch(0.35_0.01_260)]" />
-        <p className="text-sm text-[oklch(0.5_0.015_260)]">{message}</p>
+        <Inbox className="w-10 h-10" style={{ color: "var(--text-tertiary)" }} />
+        <p className="text-sm" style={{ color: "var(--text-secondary)" }}>{message}</p>
       </div>
     </motion.div>
   );

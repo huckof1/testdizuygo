@@ -30,7 +30,7 @@ export default function DebugAuth() {
             />
             <button
               onClick={() => key.trim() && connectSubscriber(key.trim())}
-              className="btn-primary px-5 rounded-xl text-sm"
+              className="glass-btn glass-btn-primary px-5 text-sm"
             >
               {t("connect")}
             </button>

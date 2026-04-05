@@ -92,8 +92,7 @@ export default function FilterPanel() {
       transition={{ duration: 0.4 }}
       className="relative pb-32 px-5"
     >
-      {/* Decorative orb */}
-      <div className="floating-orb floating-orb-1" style={{ opacity: 0.4 }} />
+      {/* Background handled by AnimatedBackground in Home.tsx */}
 
       {/* Header */}
       <motion.div
@@ -102,7 +101,7 @@ export default function FilterPanel() {
         transition={{ ...spring, delay: 0.1 }}
         className="pt-8 pb-6 relative z-10"
       >
-        <p className="eyebrow">{t("filterKicker")}</p>
+        <p className="text-[11px] font-bold tracking-[0.2em] uppercase text-amber-400/80">{t("filterKicker")}</p>
         <h2 className="mt-2 text-[28px] font-extrabold tracking-[-0.03em] leading-tight">
           {t("filterTitle")}
         </h2>
@@ -124,7 +123,7 @@ export default function FilterPanel() {
             <div className="relative">
               <input
                 type="text"
-                className="glass-input"
+                className="glass-input w-full"
                 placeholder={t("cityPlaceholder")}
                 value={cityQuery}
                 onChange={(e) => { setCityQuery(e.target.value); setShowCitySuggestions(true); }}
@@ -162,7 +161,7 @@ export default function FilterPanel() {
             {/* District */}
             <input
               type="text"
-              className="glass-input"
+              className="glass-input w-full"
               placeholder={t("districtPlaceholder")}
               value={profile.district || ""}
               onChange={(e) => updateProfile({ district: e.target.value })}
@@ -179,13 +178,14 @@ export default function FilterPanel() {
         >
           <div className="relative z-10 flex flex-col gap-4">
             <label className="text-sm font-semibold text-[oklch(0.7_0.015_260)]">{t("rentalTermField")}</label>
-            <div className="pill-toggle">
+            <div className="flex gap-2">
               {RENTAL_TERM_OPTIONS.map((opt) => (
                 <motion.button
                   key={opt.value}
-                  whileTap={{ scale: 0.95 }}
+                  whileTap={{ scale: 0.93 }}
+                  whileHover={{ scale: 1.04 }}
                   onClick={() => handleRentalTermChange(opt.value)}
-                  className={`pill-toggle-item ${profile.rental_term === opt.value ? "active" : ""}`}
+                  className={`glass-chip flex-1 justify-center py-2.5 font-semibold ${profile.rental_term === opt.value ? "active" : ""}`}
                 >
                   {t(opt.labelKey)}
                 </motion.button>
@@ -193,13 +193,14 @@ export default function FilterPanel() {
             </div>
 
             <label className="text-sm font-semibold text-[oklch(0.7_0.015_260)]">{t("paymentPeriodField")}</label>
-            <div className="pill-toggle">
+            <div className="flex gap-2">
               {paymentOptions.map((opt) => (
                 <motion.button
                   key={opt.value}
-                  whileTap={{ scale: 0.95 }}
+                  whileTap={{ scale: 0.93 }}
+                  whileHover={{ scale: 1.04 }}
                   onClick={() => updateProfile({ payment_period: opt.value })}
-                  className={`pill-toggle-item ${profile.payment_period === opt.value ? "active" : ""}`}
+                  className={`glass-chip flex-1 justify-center py-2.5 font-semibold ${profile.payment_period === opt.value ? "active" : ""}`}
                 >
                   {t(opt.labelKey)}
                 </motion.button>
@@ -232,7 +233,7 @@ export default function FilterPanel() {
                     <motion.button
                       key={v}
                       whileTap={{ scale: 0.93 }}
-                      className={`chip text-xs font-mono ${profile.min_price_kzt === v ? "active" : ""}`}
+                      className={`glass-chip text-xs font-mono ${profile.min_price_kzt === v ? "active" : ""}`}
                       onClick={() => updateProfile({ min_price_kzt: v })}
                     >
                       {formatPreset(v)}
@@ -254,7 +255,7 @@ export default function FilterPanel() {
                     <motion.button
                       key={v}
                       whileTap={{ scale: 0.93 }}
-                      className={`chip text-xs font-mono ${profile.max_price_kzt === v ? "active" : ""}`}
+                      className={`glass-chip text-xs font-mono ${profile.max_price_kzt === v ? "active" : ""}`}
                       onClick={() => updateProfile({ max_price_kzt: v })}
                     >
                       {formatPreset(v)}
@@ -283,7 +284,7 @@ export default function FilterPanel() {
                     key={opt.value}
                     whileTap={{ scale: 0.93 }}
                     onClick={() => updateProfile({ published_range: opt.value })}
-                    className={`chip ${profile.published_range === opt.value ? "active" : ""}`}
+                    className={`glass-chip ${profile.published_range === opt.value ? "active" : ""}`}
                   >
                     {t(opt.labelKey)}
                   </motion.button>
@@ -308,7 +309,7 @@ export default function FilterPanel() {
                   key={opt.value}
                   whileTap={{ scale: 0.93 }}
                   onClick={() => handleRoomChange(opt.value)}
-                  className={`chip ${currentRoomValue === opt.value ? "active" : ""}`}
+                  className={`glass-chip ${currentRoomValue === opt.value ? "active" : ""}`}
                 >
                   {t(opt.labelKey)}
                 </motion.button>
@@ -328,17 +329,26 @@ export default function FilterPanel() {
             whileTap={{ scale: 0.97 }}
             onClick={runScan}
             disabled={isScanning}
-            className="btn-primary w-full min-h-[60px] text-[17px] rounded-[20px]"
+            className="glass-btn glass-btn-primary w-full flex items-center justify-center gap-2 min-h-[60px] text-[17px] relative overflow-hidden"
           >
+            {/* Shimmer sweep */}
+            <motion.div
+              className="absolute inset-0 pointer-events-none"
+              style={{
+                background: "linear-gradient(105deg, transparent 40%, rgba(255,255,255,0.2) 50%, transparent 60%)",
+              }}
+              animate={{ x: ["-100%", "200%"] }}
+              transition={{ duration: 2.5, repeat: Infinity, repeatDelay: 3, ease: "easeInOut" }}
+            />
             {isScanning ? (
               <>
-                <Loader2 className="w-5 h-5 animate-spin" />
-                {t("scanning")}
+                <Loader2 className="w-5 h-5 animate-spin relative z-10" />
+                <span className="relative z-10">{t("scanning")}</span>
               </>
             ) : (
               <>
-                <Search className="w-5 h-5" />
-                {t("scan")}
+                <Search className="w-5 h-5 relative z-10" />
+                <span className="relative z-10">{t("scan")}</span>
               </>
             )}
           </motion.button>

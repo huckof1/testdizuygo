@@ -140,7 +140,7 @@ export default function OwnerLanes() {
   return (
     <div className="grid gap-3">
       <div>
-        <p className="eyebrow">{t("ownerLanesLabel")}</p>
+        <p className="text-[11px] font-bold tracking-[0.2em] uppercase text-amber-400/80">{t("ownerLanesLabel")}</p>
         <p className="mt-1 text-xs text-[oklch(0.5_0.015_260)]">{t("ownerLanesHint")}</p>
       </div>
       <div className="grid gap-3">
@@ -175,7 +175,7 @@ export default function OwnerLanes() {
                       <Icon className="w-4 h-4" />
                     </div>
                     <div>
-                      <p className="eyebrow text-[10px]">{lane.eyebrow}</p>
+                      <p className="text-[10px] font-bold tracking-[0.15em] uppercase text-amber-400/70">{lane.eyebrow}</p>
                       <h3 className="font-bold text-sm">{lane.title}</h3>
                     </div>
                   </div>
