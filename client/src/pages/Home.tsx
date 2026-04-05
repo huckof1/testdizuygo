@@ -1,25 +1,56 @@
-import { Button } from "@/components/ui/button";
-import { Loader2 } from "lucide-react";
-import { Streamdown } from 'streamdown';
+import { AnimatePresence, motion } from "framer-motion";
+import { useApp } from "@/contexts/AppContext";
+import IntroScreen from "@/components/IntroScreen";
+import FilterPanel from "@/components/FilterPanel";
+import ResultsPanel from "@/components/ResultsPanel";
+import BottomNav from "@/components/BottomNav";
+import DebugAuth from "@/components/DebugAuth";
 
-/**
- * All content in this page are only for example, replace with your own feature implementation
- * When building pages, remember your instructions in Frontend Best Practices, Design Guide and Common Pitfalls
- */
 export default function Home() {
-  // If theme is switchable in App.tsx, we can implement theme toggling like this:
-  // const { theme, toggleTheme } = useTheme();
+  const { activeSection, profile } = useApp();
 
   return (
-    <div className="min-h-screen flex flex-col">
-      <main>
-        {/* Example: lucide-react for icons */}
-        <Loader2 className="animate-spin" />
-        Example Page
-        {/* Example: Streamdown for markdown rendering */}
-        <Streamdown>Any **markdown** content</Streamdown>
-        <Button variant="default">Example Button</Button>
-      </main>
+    <div className="min-h-[100dvh] max-w-[640px] mx-auto">
+      <AnimatePresence mode="wait">
+        {activeSection === "home" && (
+          <motion.div
+            key="home"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.25 }}
+          >
+            <IntroScreen />
+            <DebugAuth />
+          </motion.div>
+        )}
+
+        {activeSection === "filter" && profile && (
+          <motion.div
+            key="filter"
+            initial={{ opacity: 0, x: 20 }}
+            animate={{ opacity: 1, x: 0 }}
+            exit={{ opacity: 0, x: -20 }}
+            transition={{ duration: 0.25 }}
+          >
+            <FilterPanel />
+          </motion.div>
+        )}
+
+        {activeSection === "results" && (
+          <motion.div
+            key="results"
+            initial={{ opacity: 0, x: 20 }}
+            animate={{ opacity: 1, x: 0 }}
+            exit={{ opacity: 0, x: -20 }}
+            transition={{ duration: 0.25 }}
+          >
+            <ResultsPanel />
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      <BottomNav />
     </div>
   );
 }
