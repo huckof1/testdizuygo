@@ -83,5 +83,5 @@ export interface ScanResponse {
 }
 
 export type ActiveSection = "home" | "filter" | "results";
-export type ResultsTab = "listings" | "alerts";
+export type ResultsTab = "listings" | "alerts" | "diagnostics";
 export type ResultLane = "" | "all" | "owner_like" | "review";

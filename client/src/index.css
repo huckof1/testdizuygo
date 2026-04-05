@@ -1,3 +1,15 @@
+/*
+ * KAZA — Apple Vision Pro / iOS 18 Design System
+ * ================================================
+ * Core principles:
+ * 1. Animated mesh gradient background (живой, двигающийся)
+ * 2. Frosted glass panels (backdrop-blur + полупрозрачность)
+ * 3. Depth through layered blur + shadows
+ * 4. SF Pro-inspired typography (Manrope as web substitute)
+ * 5. Spring-based micro-interactions everywhere
+ * 6. Warm amber accent on deep dark canvas
+ */
+
 @import "tailwindcss";
 @import "tw-animate-css";
 
@@ -40,50 +52,59 @@
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-ring: var(--sidebar-ring);
-  --font-sans: "Manrope", "Avenir Next", system-ui, sans-serif;
+  --font-sans: "Manrope", system-ui, -apple-system, sans-serif;
   --font-mono: "IBM Plex Mono", ui-monospace, monospace;
-  --color-amber: oklch(0.82 0.16 75);
-  --color-amber-strong: oklch(0.86 0.14 80);
-  --color-amber-deep: oklch(0.48 0.12 60);
-  --color-amber-glow: oklch(0.82 0.16 75 / 16%);
-  --color-success: oklch(0.78 0.14 160);
-  --color-danger: oklch(0.72 0.18 25);
 }
 
 :root {
-  --radius: 0.875rem;
-  --background: oklch(0.08 0.015 250);
+  --radius: 1rem;
+  --background: oklch(0.08 0.015 260);
   --foreground: oklch(0.95 0.005 250);
-  --card: oklch(0.12 0.015 250 / 92%);
+  --card: oklch(1 0 0 / 5%);
   --card-foreground: oklch(0.95 0.005 250);
-  --popover: oklch(0.1 0.015 250 / 98%);
+  --popover: oklch(0.12 0.02 260 / 90%);
   --popover-foreground: oklch(0.95 0.005 250);
   --primary: oklch(0.82 0.16 75);
-  --primary-foreground: oklch(0.18 0.04 60);
-  --secondary: oklch(0.16 0.01 250 / 80%);
-  --secondary-foreground: oklch(0.9 0.005 250);
-  --muted: oklch(0.2 0.01 250);
-  --muted-foreground: oklch(0.6 0.02 250);
+  --primary-foreground: oklch(0.15 0.04 60);
+  --secondary: oklch(1 0 0 / 6%);
+  --secondary-foreground: oklch(0.85 0.005 250);
+  --muted: oklch(1 0 0 / 4%);
+  --muted-foreground: oklch(0.55 0.015 260);
   --accent: oklch(0.82 0.16 75);
-  --accent-foreground: oklch(0.18 0.04 60);
-  --destructive: oklch(0.72 0.18 25);
+  --accent-foreground: oklch(0.15 0.04 60);
+  --destructive: oklch(0.65 0.22 25);
   --destructive-foreground: oklch(0.98 0 0);
-  --border: oklch(1 0 0 / 9%);
-  --input: oklch(1 0 0 / 7%);
+  --border: oklch(1 0 0 / 10%);
+  --input: oklch(1 0 0 / 8%);
   --ring: oklch(0.82 0.16 75 / 50%);
   --chart-1: oklch(0.82 0.16 75);
-  --chart-2: oklch(0.78 0.14 160);
-  --chart-3: oklch(0.72 0.18 25);
-  --chart-4: oklch(0.7 0.15 260);
-  --chart-5: oklch(0.65 0.12 300);
-  --sidebar: oklch(0.1 0.015 250);
+  --chart-2: oklch(0.7 0.15 160);
+  --chart-3: oklch(0.65 0.2 260);
+  --chart-4: oklch(0.72 0.18 25);
+  --chart-5: oklch(0.6 0.15 300);
+  --sidebar: oklch(0.1 0.015 260 / 80%);
   --sidebar-foreground: oklch(0.9 0.005 250);
-  --sidebar-accent: oklch(0.16 0.01 250);
-  --sidebar-accent-foreground: oklch(0.95 0.005 250);
-  --sidebar-border: oklch(1 0 0 / 9%);
-  --sidebar-ring: oklch(0.82 0.16 75 / 50%);
   --sidebar-primary: oklch(0.82 0.16 75);
-  --sidebar-primary-foreground: oklch(0.18 0.04 60);
+  --sidebar-primary-foreground: oklch(0.15 0.04 60);
+  --sidebar-accent: oklch(1 0 0 / 6%);
+  --sidebar-accent-foreground: oklch(0.95 0.005 250);
+  --sidebar-border: oklch(1 0 0 / 8%);
+  --sidebar-ring: oklch(0.82 0.16 75 / 40%);
+
+  /* Kaza custom tokens */
+  --kaza-amber: oklch(0.82 0.16 75);
+  --kaza-amber-glow: oklch(0.82 0.16 75 / 25%);
+  --kaza-amber-soft: oklch(0.82 0.16 75 / 12%);
+  --kaza-green: oklch(0.78 0.14 160);
+  --kaza-green-soft: oklch(0.78 0.14 160 / 12%);
+  --kaza-red: oklch(0.72 0.18 25);
+  --kaza-blue: oklch(0.7 0.15 260);
+  --kaza-glass-bg: oklch(1 0 0 / 5%);
+  --kaza-glass-border: oklch(1 0 0 / 12%);
+  --kaza-glass-blur: 24px;
+  --kaza-text-primary: oklch(0.95 0.005 250);
+  --kaza-text-secondary: oklch(0.65 0.015 260);
+  --kaza-text-tertiary: oklch(0.45 0.01 260);
 }
 
 @layer base {
@@ -91,22 +112,16 @@
     @apply border-border outline-ring/50;
   }
   body {
-    @apply bg-background text-foreground font-sans antialiased;
-    background:
-      radial-gradient(circle at 15% 10%, oklch(0.82 0.16 75 / 12%), transparent 35%),
-      radial-gradient(circle at 85% 5%, oklch(0.55 0.15 260 / 12%), transparent 30%),
-      linear-gradient(180deg, oklch(0.06 0.02 250) 0%, oklch(0.09 0.015 250) 45%, oklch(0.07 0.015 250) 100%);
-    min-height: 100dvh;
+    @apply bg-background text-foreground;
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    overflow-x: hidden;
   }
   button:not(:disabled),
   [role="button"]:not([aria-disabled="true"]),
-  [type="button"]:not(:disabled),
-  [type="submit"]:not(:disabled),
-  [type="reset"]:not(:disabled),
   a[href],
-  select:not(:disabled),
-  input[type="checkbox"]:not(:disabled),
-  input[type="radio"]:not(:disabled) {
+  select:not(:disabled) {
     @apply cursor-pointer;
   }
 }
@@ -133,90 +148,196 @@
     .container {
       padding-left: 2rem;
       padding-right: 2rem;
-      max-width: 640px;
+      max-width: 1280px;
     }
   }
 
-  .glass-panel {
-    background: linear-gradient(180deg, oklch(0.12 0.02 250 / 92%), oklch(0.08 0.015 250 / 88%));
-    border: 1px solid oklch(1 0 0 / 9%);
-    border-radius: 1.5rem;
-    box-shadow: 0 20px 60px oklch(0 0 0 / 28%);
-    position: relative;
+  /* ===== ANIMATED MESH GRADIENT BACKGROUND ===== */
+  .mesh-gradient-bg {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
     overflow: hidden;
+    background: oklch(0.06 0.02 260);
   }
-  .glass-panel::after {
+
+  .mesh-gradient-bg::before {
+    content: "";
+    position: absolute;
+    inset: -50%;
+    width: 200%;
+    height: 200%;
+    background:
+      radial-gradient(ellipse 600px 600px at 20% 30%, oklch(0.35 0.18 75 / 40%), transparent),
+      radial-gradient(ellipse 500px 500px at 75% 20%, oklch(0.25 0.15 260 / 30%), transparent),
+      radial-gradient(ellipse 700px 700px at 50% 80%, oklch(0.2 0.12 160 / 25%), transparent),
+      radial-gradient(ellipse 400px 400px at 85% 70%, oklch(0.3 0.16 320 / 20%), transparent);
+    animation: meshMove 20s ease-in-out infinite;
+    will-change: transform;
+  }
+
+  .mesh-gradient-bg::after {
+    content: "";
+    position: absolute;
+    inset: -30%;
+    width: 160%;
+    height: 160%;
+    background:
+      radial-gradient(ellipse 450px 450px at 60% 40%, oklch(0.3 0.14 75 / 30%), transparent),
+      radial-gradient(ellipse 350px 350px at 30% 70%, oklch(0.22 0.12 200 / 25%), transparent),
+      radial-gradient(ellipse 500px 500px at 80% 50%, oklch(0.18 0.1 300 / 20%), transparent);
+    animation: meshMove2 25s ease-in-out infinite;
+    will-change: transform;
+  }
+
+  @keyframes meshMove {
+    0%, 100% { transform: translate(0, 0) rotate(0deg) scale(1); }
+    25% { transform: translate(5%, -8%) rotate(3deg) scale(1.05); }
+    50% { transform: translate(-3%, 6%) rotate(-2deg) scale(0.98); }
+    75% { transform: translate(7%, 3%) rotate(4deg) scale(1.03); }
+  }
+
+  @keyframes meshMove2 {
+    0%, 100% { transform: translate(0, 0) rotate(0deg) scale(1); }
+    33% { transform: translate(-6%, 4%) rotate(-3deg) scale(1.04); }
+    66% { transform: translate(4%, -5%) rotate(2deg) scale(0.97); }
+  }
+
+  /* Noise overlay for texture */
+  .noise-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 1;
+    opacity: 0.03;
+    pointer-events: none;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+    background-repeat: repeat;
+    background-size: 256px 256px;
+  }
+
+  /* ===== FROSTED GLASS PANELS ===== */
+  .glass-panel {
+    position: relative;
+    background: var(--kaza-glass-bg);
+    border: 1px solid var(--kaza-glass-border);
+    border-radius: 20px;
+    backdrop-filter: blur(var(--kaza-glass-blur)) saturate(1.4);
+    -webkit-backdrop-filter: blur(var(--kaza-glass-blur)) saturate(1.4);
+    box-shadow:
+      0 4px 30px oklch(0 0 0 / 15%),
+      inset 0 1px 0 oklch(1 0 0 / 8%);
+    overflow: hidden;
+    transition: box-shadow 0.3s ease, border-color 0.3s ease;
+  }
+
+  .glass-panel:hover {
+    border-color: oklch(1 0 0 / 18%);
+    box-shadow:
+      0 8px 40px oklch(0 0 0 / 20%),
+      inset 0 1px 0 oklch(1 0 0 / 10%);
+  }
+
+  /* Glass panel with inner glow effect */
+  .glass-panel::before {
     content: "";
     position: absolute;
     inset: 0;
-    background: linear-gradient(135deg, oklch(1 0 0 / 6%), transparent 42%);
+    border-radius: inherit;
+    background: linear-gradient(
+      135deg,
+      oklch(1 0 0 / 4%) 0%,
+      transparent 40%,
+      transparent 60%,
+      oklch(1 0 0 / 2%) 100%
+    );
     pointer-events: none;
+    z-index: 1;
   }
 
+  .glass-panel-strong {
+    background: oklch(1 0 0 / 8%);
+    border: 1px solid oklch(1 0 0 / 15%);
+    border-radius: 24px;
+    backdrop-filter: blur(40px) saturate(1.6);
+    -webkit-backdrop-filter: blur(40px) saturate(1.6);
+    box-shadow:
+      0 8px 40px oklch(0 0 0 / 25%),
+      inset 0 1px 0 oklch(1 0 0 / 12%),
+      inset 0 -1px 0 oklch(0 0 0 / 10%);
+  }
+
+  /* ===== GLASS INPUT ===== */
   .glass-input {
     width: 100%;
-    min-height: 48px;
-    padding: 0 14px;
-    color: oklch(0.95 0.005 250);
+    padding: 14px 18px;
+    border-radius: 16px;
     background: oklch(1 0 0 / 5%);
-    border: 1px solid oklch(1 0 0 / 9%);
-    border-radius: 14px;
-    outline: none;
-    font-family: inherit;
+    border: 1px solid oklch(1 0 0 / 10%);
+    color: var(--kaza-text-primary);
     font-size: 15px;
-    transition: border-color 160ms ease, box-shadow 160ms ease;
+    font-weight: 500;
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    outline: none;
+    transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
   }
-  .glass-input:focus {
-    border-color: oklch(0.82 0.16 75 / 65%);
-    box-shadow: 0 0 0 4px oklch(0.82 0.16 75 / 14%);
-  }
+
   .glass-input::placeholder {
-    color: oklch(0.5 0.02 250);
+    color: var(--kaza-text-tertiary);
   }
 
-  .glass-select {
-    width: 100%;
-    min-height: 48px;
-    padding: 0 14px;
-    color: oklch(0.95 0.005 250);
-    background: oklch(1 0 0 / 5%);
-    border: 1px solid oklch(1 0 0 / 9%);
-    border-radius: 14px;
-    outline: none;
-    font-family: inherit;
-    font-size: 15px;
-    appearance: none;
-    -webkit-appearance: none;
-    transition: border-color 160ms ease, box-shadow 160ms ease;
-  }
-  .glass-select:focus {
-    border-color: oklch(0.82 0.16 75 / 65%);
-    box-shadow: 0 0 0 4px oklch(0.82 0.16 75 / 14%);
+  .glass-input:focus {
+    background: oklch(1 0 0 / 8%);
+    border-color: var(--kaza-amber);
+    box-shadow:
+      0 0 0 3px var(--kaza-amber-glow),
+      0 4px 20px oklch(0 0 0 / 15%);
   }
 
+  /* ===== BUTTONS ===== */
   .btn-primary {
     display: flex;
     align-items: center;
     justify-content: center;
-    gap: 8px;
-    padding: 14px 18px;
+    gap: 10px;
+    padding: 16px 32px;
+    border-radius: 18px;
     font-weight: 700;
     font-size: 16px;
-    color: oklch(0.18 0.04 60);
-    background: linear-gradient(135deg, oklch(0.82 0.16 75) 0%, oklch(0.86 0.14 80) 100%);
+    letter-spacing: -0.01em;
+    background: linear-gradient(135deg, oklch(0.85 0.16 75), oklch(0.75 0.16 65));
+    color: oklch(0.12 0.04 60);
     border: none;
-    border-radius: 18px;
-    transition: transform 160ms ease, box-shadow 160ms ease;
+    box-shadow:
+      0 4px 20px var(--kaza-amber-glow),
+      inset 0 1px 0 oklch(1 0 0 / 20%);
+    transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+    position: relative;
+    overflow: hidden;
   }
+
+  .btn-primary::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: linear-gradient(135deg, oklch(1 0 0 / 15%), transparent 50%);
+    pointer-events: none;
+  }
+
   .btn-primary:hover:not(:disabled) {
     transform: translateY(-1px);
-    box-shadow: 0 8px 24px oklch(0.82 0.16 75 / 30%);
+    box-shadow:
+      0 8px 30px oklch(0.82 0.16 75 / 35%),
+      inset 0 1px 0 oklch(1 0 0 / 25%);
   }
+
   .btn-primary:active:not(:disabled) {
-    transform: scale(0.98);
+    transform: translateY(0) scale(0.98);
   }
+
   .btn-primary:disabled {
-    opacity: 0.6;
+    opacity: 0.5;
     cursor: not-allowed;
   }
 
@@ -224,59 +345,214 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    gap: 8px;
-    padding: 14px 18px;
+    gap: 10px;
+    padding: 16px 32px;
+    border-radius: 18px;
     font-weight: 700;
     font-size: 16px;
-    color: oklch(0.95 0.005 250);
-    background: oklch(1 0 0 / 5%);
-    border: 1px solid oklch(1 0 0 / 10%);
-    border-radius: 18px;
-    transition: transform 160ms ease, background 160ms ease;
-  }
-  .btn-secondary:hover:not(:disabled) {
-    transform: translateY(-1px);
-    background: oklch(1 0 0 / 8%);
+    letter-spacing: -0.01em;
+    background: oklch(1 0 0 / 6%);
+    color: var(--kaza-text-primary);
+    border: 1px solid oklch(1 0 0 / 12%);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
   }
 
+  .btn-secondary:hover {
+    background: oklch(1 0 0 / 10%);
+    border-color: oklch(1 0 0 / 20%);
+  }
+
+  .btn-secondary:active {
+    transform: scale(0.98);
+  }
+
+  /* ===== PILL TOGGLE ===== */
+  .pill-toggle {
+    display: flex;
+    gap: 2px;
+    padding: 3px;
+    border-radius: 16px;
+    background: oklch(1 0 0 / 4%);
+    border: 1px solid oklch(1 0 0 / 8%);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+  }
+
+  .pill-toggle-item {
+    flex: 1;
+    padding: 10px 16px;
+    border-radius: 13px;
+    font-size: 14px;
+    font-weight: 600;
+    text-align: center;
+    color: var(--kaza-text-secondary);
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    position: relative;
+  }
+
+  .pill-toggle-item.active {
+    background: var(--kaza-amber);
+    color: oklch(0.12 0.04 60);
+    box-shadow:
+      0 2px 12px var(--kaza-amber-glow),
+      inset 0 1px 0 oklch(1 0 0 / 15%);
+  }
+
+  .pill-toggle-item:not(.active):hover {
+    color: var(--kaza-text-primary);
+    background: oklch(1 0 0 / 4%);
+  }
+
+  /* ===== CHIP / TAG ===== */
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 14px;
+    border-radius: 12px;
+    font-size: 13px;
+    font-weight: 600;
+    background: oklch(1 0 0 / 4%);
+    border: 1px solid oklch(1 0 0 / 8%);
+    color: var(--kaza-text-secondary);
+    transition: all 0.25s ease;
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+  }
+
+  .chip.active {
+    background: var(--kaza-amber-soft);
+    border-color: oklch(0.82 0.16 75 / 30%);
+    color: var(--kaza-amber);
+    box-shadow: 0 0 16px oklch(0.82 0.16 75 / 10%);
+  }
+
+  .chip:hover:not(.active) {
+    background: oklch(1 0 0 / 7%);
+    color: var(--kaza-text-primary);
+  }
+
+  /* ===== PRICE PILL ===== */
+  .price-pill {
+    display: inline-flex;
+    padding: 6px 14px;
+    border-radius: 12px;
+    font-family: var(--font-mono);
+    font-size: 15px;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    background: oklch(0 0 0 / 50%);
+    color: var(--kaza-amber);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid oklch(1 0 0 / 10%);
+  }
+
+  /* ===== EYEBROW TEXT ===== */
   .eyebrow {
-    color: oklch(0.6 0.02 250);
-    font-size: 12px;
+    font-size: 11px;
+    font-weight: 700;
     letter-spacing: 0.12em;
     text-transform: uppercase;
-    font-weight: 500;
+    color: var(--kaza-amber);
   }
 
-  .price-pill {
-    padding: 6px 12px;
-    border-radius: 999px;
-    font-family: "IBM Plex Mono", monospace;
-    font-size: 14px;
-    font-weight: 500;
-    color: oklch(0.18 0.04 60);
-    background: linear-gradient(135deg, oklch(0.82 0.16 75) 0%, oklch(0.86 0.14 80) 100%);
-    white-space: nowrap;
-  }
-
+  /* ===== STATUS DOT ===== */
   .status-dot {
-    width: 10px;
-    height: 10px;
-    border-radius: 999px;
-    background: oklch(0.78 0.14 160);
-    box-shadow: 0 0 18px oklch(0.78 0.14 160 / 50%);
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
     flex-shrink: 0;
   }
 
-  .shimmer {
+  .status-dot.online {
+    background: var(--kaza-green);
+    box-shadow: 0 0 12px var(--kaza-green);
+    animation: pulse-glow 2s ease-in-out infinite;
+  }
+
+  @keyframes pulse-glow {
+    0%, 100% { box-shadow: 0 0 8px oklch(0.78 0.14 160 / 40%); }
+    50% { box-shadow: 0 0 16px oklch(0.78 0.14 160 / 70%); }
+  }
+
+  /* ===== FLOATING ORB (decorative) ===== */
+  .floating-orb {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(80px);
+    pointer-events: none;
+    will-change: transform;
+  }
+
+  .floating-orb-1 {
+    width: 300px;
+    height: 300px;
+    background: oklch(0.4 0.18 75 / 30%);
+    top: -100px;
+    right: -80px;
+    animation: orbFloat1 15s ease-in-out infinite;
+  }
+
+  .floating-orb-2 {
+    width: 250px;
+    height: 250px;
+    background: oklch(0.3 0.15 260 / 25%);
+    bottom: -60px;
+    left: -60px;
+    animation: orbFloat2 18s ease-in-out infinite;
+  }
+
+  .floating-orb-3 {
+    width: 200px;
+    height: 200px;
+    background: oklch(0.25 0.12 160 / 20%);
+    top: 40%;
+    left: 50%;
+    animation: orbFloat3 22s ease-in-out infinite;
+  }
+
+  @keyframes orbFloat1 {
+    0%, 100% { transform: translate(0, 0) scale(1); }
+    33% { transform: translate(-30px, 40px) scale(1.1); }
+    66% { transform: translate(20px, -20px) scale(0.95); }
+  }
+
+  @keyframes orbFloat2 {
+    0%, 100% { transform: translate(0, 0) scale(1); }
+    33% { transform: translate(40px, -30px) scale(1.08); }
+    66% { transform: translate(-20px, 25px) scale(0.93); }
+  }
+
+  @keyframes orbFloat3 {
+    0%, 100% { transform: translate(-50%, 0) scale(1); }
+    50% { transform: translate(-50%, -40px) scale(1.15); }
+  }
+
+  /* ===== SCROLLBAR ===== */
+  .scrollbar-none::-webkit-scrollbar {
+    display: none;
+  }
+  .scrollbar-none {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+
+  /* ===== SHIMMER SKELETON ===== */
+  .skeleton {
     background: linear-gradient(
       90deg,
-      oklch(1 0 0 / 3%) 25%,
+      oklch(1 0 0 / 4%) 0%,
       oklch(1 0 0 / 8%) 50%,
-      oklch(1 0 0 / 3%) 75%
+      oklch(1 0 0 / 4%) 100%
     );
     background-size: 200% 100%;
     animation: shimmer 1.5s ease-in-out infinite;
+    border-radius: 12px;
   }
+
   @keyframes shimmer {
     0% { background-position: 200% 0; }
     100% { background-position: -200% 0; }

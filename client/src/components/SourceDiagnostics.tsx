@@ -1,15 +1,13 @@
 import { motion } from "framer-motion";
+import { Activity, CheckCircle, AlertTriangle, XCircle, HelpCircle } from "lucide-react";
 import { useApp } from "@/contexts/AppContext";
 
-function statusColor(status: string): string {
-  switch (status) {
-    case "ok": return "oklch(0.78 0.14 160)";
-    case "partial": return "oklch(0.82 0.16 75)";
-    case "fallback_sample": return "oklch(0.7 0.15 260)";
-    case "failed": return "oklch(0.72 0.18 25)";
-    default: return "oklch(0.5 0.02 250)";
-  }
-}
+const STATUS_CONFIG: Record<string, { icon: typeof CheckCircle; color: string; bg: string }> = {
+  ok: { icon: CheckCircle, color: "oklch(0.82 0.14 160)", bg: "oklch(0.78 0.14 160 / 10%)" },
+  partial: { icon: AlertTriangle, color: "oklch(0.82 0.16 75)", bg: "oklch(0.82 0.16 75 / 10%)" },
+  fallback_sample: { icon: AlertTriangle, color: "oklch(0.82 0.16 75)", bg: "oklch(0.82 0.16 75 / 10%)" },
+  failed: { icon: XCircle, color: "oklch(0.72 0.18 25)", bg: "oklch(0.72 0.18 25 / 10%)" },
+};
 
 function statusLabelKey(status: string): string {
   switch (status) {
@@ -21,6 +19,8 @@ function statusLabelKey(status: string): string {
   }
 }
 
+const spring = { type: "spring" as const, stiffness: 250, damping: 25 };
+
 export default function SourceDiagnostics() {
   const { t, sourceDiagnostics, source, hasSearched } = useApp();
 
@@ -28,51 +28,69 @@ export default function SourceDiagnostics() {
     ? sourceDiagnostics
     : sourceDiagnostics.filter((d) => d.source === source);
 
-  if (!hasSearched || !items.length) return null;
+  if (!hasSearched || !items.length) {
+    return (
+      <motion.div
+        initial={{ opacity: 0, y: 15 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={spring}
+        className="glass-panel p-8 text-center"
+      >
+        <div className="relative z-10 flex flex-col items-center gap-3">
+          <Activity className="w-8 h-8 text-[oklch(0.35_0.01_260)]" />
+          <p className="text-sm text-[oklch(0.5_0.015_260)]">{t("noDiagnostics")}</p>
+        </div>
+      </motion.div>
+    );
+  }
 
   return (
-    <div className="px-5 grid gap-3">
-      <p className="eyebrow">{t("sourceDiagnosticsTitle")}</p>
-      <div className="grid gap-2">
-        {items.map((item) => {
-          const color = statusColor(item.status);
-          return (
-            <motion.div
-              key={item.source}
-              initial={{ opacity: 0, y: 6 }}
-              animate={{ opacity: 1, y: 0 }}
-              className="glass-panel p-3.5"
-            >
-              <div className="relative z-10 flex items-center justify-between">
-                <div className="flex items-center gap-2.5">
-                  <span
-                    className="w-2.5 h-2.5 rounded-full flex-shrink-0"
-                    style={{ background: color, boxShadow: `0 0 12px ${color}` }}
-                  />
-                  <span className="font-bold text-sm">{item.source.toUpperCase()}</span>
-                </div>
-                <span
-                  className="px-2.5 py-1 rounded-full text-xs font-medium"
-                  style={{
-                    background: `color-mix(in oklch, ${color}, transparent 85%)`,
-                    color,
-                  }}
-                >
-                  {t(statusLabelKey(item.status))}
-                </span>
-              </div>
-              <div className="relative z-10 mt-2 text-xs text-[oklch(0.55_0.02_250)]">
-                {t("sourceFetched", { count: String(item.fetched_count ?? 0) })}
-              </div>
-              {item.note && (
-                <p className="relative z-10 mt-1.5 text-xs font-mono text-[oklch(0.45_0.02_250)] break-all">
-                  {item.note}
-                </p>
-              )}
-            </motion.div>
-          );
-        })}
+    <div className="flex flex-col gap-3">
+      <div className="flex items-center gap-2">
+        <Activity className="w-4 h-4 text-[oklch(0.82_0.16_75)]" />
+        <h3 className="text-sm font-bold">{t("sourceDiagnosticsTitle")}</h3>
       </div>
+
+      {items.map((diag, i) => {
+        const cfg = STATUS_CONFIG[diag.status] || { icon: HelpCircle, color: "oklch(0.5 0.015 260)", bg: "oklch(1 0 0 / 4%)" };
+        const Icon = cfg.icon;
+
+        return (
+          <motion.div
+            key={diag.source}
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ ...spring, delay: i * 0.06 }}
+            className="glass-panel p-4"
+          >
+            <div className="relative z-10 flex items-center gap-3">
+              <div
+                className="p-2 rounded-xl flex-shrink-0"
+                style={{ background: cfg.bg }}
+              >
+                <Icon className="w-4 h-4" style={{ color: cfg.color }} />
+              </div>
+              <div className="flex-1 min-w-0">
+                <div className="flex items-center justify-between">
+                  <h4 className="font-bold text-sm">{diag.source.toUpperCase()}</h4>
+                  <span
+                    className="text-xs font-semibold px-2.5 py-1 rounded-full"
+                    style={{ background: cfg.bg, color: cfg.color }}
+                  >
+                    {t(statusLabelKey(diag.status))}
+                  </span>
+                </div>
+                <p className="mt-1 text-xs text-[oklch(0.5_0.015_260)] font-mono">
+                  {t("sourceFetched", { count: String(diag.fetched_count ?? 0) })}
+                </p>
+                {diag.note && (
+                  <p className="mt-1 text-xs text-[oklch(0.45_0.01_260)] font-mono break-all">{diag.note}</p>
+                )}
+              </div>
+            </div>
+          </motion.div>
+        );
+      })}
     </div>
   );
 }

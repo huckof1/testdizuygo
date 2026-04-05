@@ -3,7 +3,7 @@ import { motion } from "framer-motion";
 import { Shield, AlertTriangle, LayoutGrid } from "lucide-react";
 import { useApp } from "@/contexts/AppContext";
 import { formatPrice } from "@/lib/i18n";
-import type { Listing } from "@/lib/types";
+import type { Listing, ResultLane } from "@/lib/types";
 
 const OWNER_SIGNAL_PATTERNS = [
   { label: "хозяин", regex: /\bхозя(?:ин|йка)\b/i },
@@ -58,6 +58,8 @@ function lanePreviewImages(items: Listing[]): string[] {
   ).slice(0, 3);
 }
 
+const spring = { type: "spring" as const, stiffness: 250, damping: 25 };
+
 export default function OwnerLanes() {
   const { t, profile, allListings, source, resultLane, setResultLane, hasSearched } = useApp();
 
@@ -88,7 +90,7 @@ export default function OwnerLanes() {
 
     return [
       {
-        value: "all" as const,
+        value: "all" as ResultLane,
         icon: LayoutGrid,
         eyebrow: t("ownerLaneAllEyebrow"),
         title: t("ownerLaneAllTitle"),
@@ -99,7 +101,7 @@ export default function OwnerLanes() {
         sources: laneSources(scoped),
       },
       {
-        value: "owner_like" as const,
+        value: "owner_like" as ResultLane,
         icon: Shield,
         eyebrow: t("ownerLaneOwnerEyebrow"),
         title: t("ownerLaneOwnerTitle"),
@@ -115,7 +117,7 @@ export default function OwnerLanes() {
         sources: laneSources(ownerItems),
       },
       {
-        value: "review" as const,
+        value: "review" as ResultLane,
         icon: AlertTriangle,
         eyebrow: t("ownerLaneReviewEyebrow"),
         title: t("ownerLaneReviewTitle"),
@@ -136,22 +138,25 @@ export default function OwnerLanes() {
   if (!lanes.length) return null;
 
   return (
-    <div className="px-5 grid gap-3">
+    <div className="grid gap-3">
       <div>
         <p className="eyebrow">{t("ownerLanesLabel")}</p>
-        <p className="mt-1 text-xs text-[oklch(0.5_0.02_250)]">{t("ownerLanesHint")}</p>
+        <p className="mt-1 text-xs text-[oklch(0.5_0.015_260)]">{t("ownerLanesHint")}</p>
       </div>
       <div className="grid gap-3">
-        {lanes.map((lane) => {
+        {lanes.map((lane, i) => {
           const isActive = resultLane === lane.value;
           const Icon = lane.icon;
           return (
             <motion.button
               key={lane.value}
+              initial={{ opacity: 0, y: 15 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ ...spring, delay: i * 0.08 }}
               whileTap={{ scale: 0.98 }}
               disabled={lane.count === 0}
               onClick={() => setResultLane(lane.value)}
-              className={`glass-panel text-left p-4 transition-all duration-200 ${
+              className={`glass-panel text-left p-4 transition-all duration-300 ${
                 isActive
                   ? "ring-2 ring-[oklch(0.82_0.16_75/50%)] shadow-[0_0_30px_oklch(0.82_0.16_75/12%)]"
                   : ""
@@ -174,7 +179,7 @@ export default function OwnerLanes() {
                       <h3 className="font-bold text-sm">{lane.title}</h3>
                     </div>
                   </div>
-                  <span className="px-2.5 py-1 rounded-full bg-[oklch(1_0_0/6%)] text-xs font-mono text-[oklch(0.7_0.02_250)]">
+                  <span className="px-2.5 py-1 rounded-full bg-[oklch(1_0_0/6%)] text-xs font-mono text-[oklch(0.7_0.015_260)]">
                     {t("ownerLaneCount", { count: String(lane.count) })}
                   </span>
                 </div>
@@ -182,9 +187,9 @@ export default function OwnerLanes() {
                 {/* Preview images */}
                 {lane.images.length > 0 && (
                   <div className="flex gap-1.5 overflow-hidden rounded-xl h-16">
-                    {lane.images.map((url, i) => (
+                    {lane.images.map((url, idx) => (
                       <img
-                        key={i}
+                        key={idx}
                         src={url}
                         alt=""
                         className="h-full flex-1 object-cover rounded-lg"
@@ -194,12 +199,12 @@ export default function OwnerLanes() {
                   </div>
                 )}
 
-                <p className="text-xs text-[oklch(0.55_0.02_250)] leading-relaxed">{lane.description}</p>
+                <p className="text-xs text-[oklch(0.55_0.015_260)] leading-relaxed">{lane.description}</p>
 
                 <div className="flex items-center justify-between">
-                  <span className="text-xs text-[oklch(0.5_0.02_250)]">{lane.meta}</span>
+                  <span className="text-xs text-[oklch(0.5_0.015_260)]">{lane.meta}</span>
                   <span className={`text-xs font-semibold ${
-                    isActive ? "text-[oklch(0.82_0.16_75)]" : "text-[oklch(0.6_0.02_250)]"
+                    isActive ? "text-[oklch(0.82_0.16_75)]" : "text-[oklch(0.6_0.015_260)]"
                   }`}>
                     {isActive ? t("ownerLaneOpened") : t("ownerLaneOpen")}
                   </span>

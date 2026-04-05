@@ -24,48 +24,69 @@ export default function BottomNav() {
         <div
           className="mx-3 mb-3 flex items-center justify-around rounded-[22px] py-2 px-2"
           style={{
-            background: "linear-gradient(180deg, oklch(0.12 0.02 250 / 92%), oklch(0.08 0.015 250 / 88%))",
-            border: "1px solid oklch(1 0 0 / 9%)",
-            backdropFilter: "blur(20px)",
-            boxShadow: "0 -4px 30px oklch(0 0 0 / 30%)",
+            background: "oklch(0.08 0.015 260 / 70%)",
+            border: "1px solid oklch(1 0 0 / 10%)",
+            backdropFilter: "blur(40px) saturate(1.6)",
+            WebkitBackdropFilter: "blur(40px) saturate(1.6)",
+            boxShadow: "0 -4px 40px oklch(0 0 0 / 30%), inset 0 1px 0 oklch(1 0 0 / 6%)",
           }}
         >
           {items.map((item) => {
             const isActive = activeSection === item.id;
             const Icon = item.icon;
             return (
-              <button
+              <motion.button
                 key={item.id}
+                whileTap={{ scale: 0.88 }}
                 disabled={item.disabled}
                 onClick={() => setActiveSection(item.id)}
-                className={`relative flex flex-col items-center gap-0.5 py-2 px-5 rounded-2xl transition-all duration-200 ${
-                  item.disabled ? "opacity-30" : ""
-                } ${isActive ? "bg-[oklch(0.82_0.16_75/12%)]" : ""}`}
+                className={`relative flex flex-col items-center gap-1 py-2.5 px-5 rounded-2xl transition-all duration-300 ${
+                  item.disabled ? "opacity-25" : ""
+                } ${isActive ? "bg-[oklch(0.82_0.16_75/10%)]" : ""}`}
               >
-                <Icon
-                  className={`w-5 h-5 transition-colors duration-200 ${
-                    isActive ? "text-[oklch(0.82_0.16_75)]" : "text-[oklch(0.5_0.02_250)]"
-                  }`}
-                />
-                <span
-                  className={`text-[10px] font-semibold transition-colors duration-200 ${
-                    isActive ? "text-[oklch(0.82_0.16_75)]" : "text-[oklch(0.5_0.02_250)]"
-                  }`}
-                >
-                  {item.label}
-                </span>
+                {/* Active indicator */}
                 {isActive && (
                   <motion.div
                     layoutId="nav-indicator"
-                    className="absolute -top-0.5 left-1/2 -translate-x-1/2 w-5 h-0.5 rounded-full bg-[oklch(0.82_0.16_75)]"
+                    className="absolute -top-0.5 left-1/2 -translate-x-1/2 w-6 h-[2px] rounded-full"
+                    style={{
+                      background: "oklch(0.82 0.16 75)",
+                      boxShadow: "0 0 12px oklch(0.82 0.16 75 / 50%)",
+                    }}
                     transition={{ type: "spring", stiffness: 400, damping: 30 }}
                   />
                 )}
-              </button>
+
+                <motion.div
+                  animate={{
+                    scale: isActive ? 1.05 : 0.92,
+                  }}
+                  transition={{ type: "spring", stiffness: 300, damping: 20 }}
+                >
+                  <Icon
+                    className="w-5 h-5 transition-colors duration-300"
+                    style={{
+                      color: isActive ? "oklch(0.82 0.16 75)" : "oklch(0.45 0.01 260)",
+                    }}
+                  />
+                </motion.div>
+
+                <span
+                  className="text-[10px] font-semibold tracking-wide transition-colors duration-300"
+                  style={{
+                    color: isActive ? "oklch(0.82 0.16 75)" : "oklch(0.4 0.01 260)",
+                  }}
+                >
+                  {item.label}
+                </span>
+              </motion.button>
             );
           })}
         </div>
       </div>
+
+      {/* Safe area for iOS */}
+      <div className="h-[env(safe-area-inset-bottom,0px)]" />
     </motion.nav>
   );
 }
