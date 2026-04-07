@@ -14,15 +14,15 @@ import DebugAuth from "@/components/DebugAuth";
  * FloatingParticles adds interactive light dots across all screens
  */
 
-const SECTION_THEME: Record<string, string> = {
-  home: "home",
+const SECTION_THEME: Record<string, "intro" | "filter" | "results"> = {
+  home: "intro",
   filter: "filter",
   results: "results",
 };
 
 // Different transition styles per section for variety
 const TRANSITIONS = {
-  home: {
+  intro: {
     initial: { opacity: 0, y: 40, scale: 0.92, filter: "blur(8px)" },
     animate: { opacity: 1, y: 0, scale: 1, filter: "blur(0px)" },
     exit: { opacity: 0, y: -30, scale: 0.94, filter: "blur(6px)" },
@@ -43,7 +43,7 @@ const spring = { type: "spring" as const, stiffness: 100, damping: 22, mass: 1.2
 
 export default function Home() {
   const { activeSection, profile } = useApp();
-  const bgTheme = SECTION_THEME[activeSection] || "home";
+  const bgTheme = SECTION_THEME[activeSection] || "intro";
 
   return (
     <div className="min-h-[100dvh] relative overflow-hidden">
@@ -59,7 +59,7 @@ export default function Home() {
           {activeSection === "home" && (
             <motion.div
               key="home"
-              {...TRANSITIONS.home}
+              {...TRANSITIONS.intro}
               transition={spring}
             >
               <IntroScreen />
