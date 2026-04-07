@@ -1,6 +1,6 @@
 import { AnimatePresence, motion } from "framer-motion";
 import { useApp } from "@/contexts/AppContext";
-import KazakhstanMapBackground from "@/components/KazakhstanMapBackground";
+import WavingFlagBackground from "@/components/WavingFlagBackground";
 import IntroScreen from "@/components/IntroScreen";
 import FilterPanel from "@/components/FilterPanel";
 import ResultsPanel from "@/components/ResultsPanel";
@@ -8,8 +8,8 @@ import BottomNav from "@/components/BottomNav";
 import DebugAuth from "@/components/DebugAuth";
 
 /*
- * Home — Main page with only Kazakhstan map background
- * Minimal, clean, focused on the map
+ * Home — Main page with waving flag background
+ * Smooth, flowing, meditative
  */
 
 const SECTION_THEME: Record<string, "intro" | "filter" | "results"> = {
@@ -44,8 +44,8 @@ export default function Home() {
 
   return (
     <div className="min-h-[100dvh] relative overflow-hidden bg-black">
-      {/* Kazakhstan map background — muted, twinkling on black */}
-      <KazakhstanMapBackground />
+      {/* Waving flag background — smooth turquoise waves */}
+      <WavingFlagBackground />
 
       {/* Content layer */}
       <div className="relative z-10 max-w-[640px] mx-auto">
