@@ -42,7 +42,7 @@ export default function WavingFlagBackground() {
       const waveSpeed = time; // Waves move left to right
 
       // Main wave layer
-      ctx.strokeStyle = "rgba(0, 217, 255, 0.25)";
+      ctx.strokeStyle = "rgba(0, 217, 255, 0.5)";
       ctx.lineWidth = 3;
       ctx.lineCap = "round";
       ctx.lineJoin = "round";
@@ -64,7 +64,7 @@ export default function WavingFlagBackground() {
       ctx.stroke();
 
       // Secondary wave layer - offset for depth
-      ctx.strokeStyle = "rgba(0, 217, 255, 0.15)";
+      ctx.strokeStyle = "rgba(0, 217, 255, 0.35)";
       ctx.lineWidth = 2;
 
       ctx.beginPath();
@@ -85,7 +85,7 @@ export default function WavingFlagBackground() {
       ctx.stroke();
 
       // Tertiary wave layer - bottom
-      ctx.strokeStyle = "rgba(0, 217, 255, 0.1)";
+      ctx.strokeStyle = "rgba(0, 217, 255, 0.25)";
       ctx.lineWidth = 1.5;
 
       ctx.beginPath();
@@ -112,9 +112,9 @@ export default function WavingFlagBackground() {
         0,
         canvas.height
       );
-      fillGradient.addColorStop(0, "rgba(0, 217, 255, 0.08)");
-      fillGradient.addColorStop(0.5, "rgba(0, 168, 204, 0.04)");
-      fillGradient.addColorStop(1, "rgba(0, 136, 170, 0)");
+      fillGradient.addColorStop(0, "rgba(0, 217, 255, 0.15)");
+      fillGradient.addColorStop(0.5, "rgba(0, 168, 204, 0.08)");
+      fillGradient.addColorStop(1, "rgba(0, 136, 170, 0.02)");
 
       ctx.fillStyle = fillGradient;
       ctx.beginPath();
@@ -136,7 +136,7 @@ export default function WavingFlagBackground() {
       ctx.fill();
 
       // Add subtle horizontal shimmer lines
-      ctx.strokeStyle = "rgba(0, 217, 255, 0.05)";
+      ctx.strokeStyle = "rgba(0, 217, 255, 0.12)";
       ctx.lineWidth = 1;
       ctx.setLineDash([20, 10]);
 
