@@ -184,7 +184,7 @@ export default function AnimatedBackground({ theme = "intro" }: { theme?: keyof 
     <canvas
       ref={canvasRef}
       className="fixed inset-0 w-full h-full pointer-events-none"
-      style={{ zIndex: 0 }}
+      style={{ zIndex: -1 }}
     />
   );
 }
