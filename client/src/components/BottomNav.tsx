@@ -3,10 +3,10 @@ import { Home, SlidersHorizontal, LayoutList } from "lucide-react";
 import { useApp } from "@/contexts/AppContext";
 
 /*
- * BottomNav — iOS-style frosted glass tab bar
- * - glass-nav background with strong blur
- * - Animated active indicator with amber glow
- * - Spring-based icon scaling
+ * BottomNav — Minimal transparent tab bar
+ * - No visible background, only icons
+ * - Turquoise accent color (#00d9ff)
+ * - Compact design
  */
 
 export default function BottomNav() {
@@ -28,7 +28,7 @@ export default function BottomNav() {
       className="fixed bottom-0 left-0 right-0 z-40"
     >
       <div className="mx-auto max-w-[640px]">
-        <div className="glass-nav mx-3 mb-3 flex items-center justify-around rounded-[22px] py-2 px-2">
+        <div className="mx-3 mb-3 flex items-center justify-around py-1 px-2">
           {items.map((item) => {
             const isActive = activeSection === item.id;
             const Icon = item.icon;
@@ -39,32 +39,32 @@ export default function BottomNav() {
                 whileHover={{ scale: 1.05 }}
                 disabled={item.disabled}
                 onClick={() => setActiveSection(item.id)}
-                className={`relative flex flex-col items-center gap-1 py-2.5 px-5 rounded-2xl transition-all duration-300 ${
+                className={`relative flex flex-col items-center gap-0.5 py-1.5 px-3 rounded-xl transition-all duration-300 ${
                   item.disabled ? "opacity-25 pointer-events-none" : ""
                 }`}
               >
-                {/* Active glow background */}
+                {/* Active glow background - minimal */}
                 {isActive && (
                   <motion.div
                     layoutId="nav-glow"
-                    className="absolute inset-0 rounded-2xl"
+                    className="absolute inset-0 rounded-xl"
                     style={{
-                      background: "rgba(234, 179, 8, 0.08)",
-                      border: "1px solid rgba(234, 179, 8, 0.15)",
-                      boxShadow: "0 0 20px rgba(234, 179, 8, 0.1)",
+                      background: "rgba(0, 217, 255, 0.05)",
+                      border: "1px solid rgba(0, 217, 255, 0.1)",
+                      boxShadow: "0 0 12px rgba(0, 217, 255, 0.08)",
                     }}
                     transition={{ type: "spring", stiffness: 400, damping: 30 }}
                   />
                 )}
 
-                {/* Active top indicator line */}
+                {/* Active top indicator line - turquoise */}
                 {isActive && (
                   <motion.div
                     layoutId="nav-indicator"
-                    className="absolute -top-0.5 left-1/2 -translate-x-1/2 w-8 h-[2px] rounded-full"
+                    className="absolute -top-0.5 left-1/2 -translate-x-1/2 w-6 h-[2px] rounded-full"
                     style={{
-                      background: "linear-gradient(90deg, transparent, #eab308, transparent)",
-                      boxShadow: "0 0 12px rgba(234, 179, 8, 0.5)",
+                      background: "linear-gradient(90deg, transparent, #00d9ff, transparent)",
+                      boxShadow: "0 0 10px rgba(0, 217, 255, 0.6)",
                     }}
                     transition={{ type: "spring", stiffness: 400, damping: 30 }}
                   />
@@ -77,16 +77,16 @@ export default function BottomNav() {
                   <Icon
                     className="w-5 h-5 transition-colors duration-300"
                     style={{
-                      color: isActive ? "#eab308" : "rgba(255,255,255,0.3)",
-                      filter: isActive ? "drop-shadow(0 0 6px rgba(234,179,8,0.4))" : "none",
+                      color: isActive ? "#00d9ff" : "rgba(255,255,255,0.4)",
+                      filter: isActive ? "drop-shadow(0 0 6px rgba(0,217,255,0.5))" : "none",
                     }}
                   />
                 </motion.div>
 
                 <span
-                  className="text-[10px] font-bold tracking-wide transition-colors duration-300 relative z-10"
+                  className="text-[8px] font-bold tracking-wide transition-colors duration-300 relative z-10 hidden"
                   style={{
-                    color: isActive ? "#eab308" : "rgba(255,255,255,0.25)",
+                    color: isActive ? "#00d9ff" : "rgba(255,255,255,0.25)",
                   }}
                 >
                   {item.label}
