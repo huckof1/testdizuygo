@@ -49,13 +49,16 @@ export default function KazakhstanMapBackground() {
     const animate = () => {
       time += 0.01;
 
-      // Clear canvas with transparent background (let other layers show through)
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      // Clear canvas with pure black background
+      ctx.fillStyle = "#000000";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-      // Draw map outline with stronger pulsing effect
-      const mapOpacity = 0.25 + Math.sin(time * 0.5) * 0.15;
-      ctx.strokeStyle = `rgba(0, 217, 255, ${mapOpacity})`;
-      ctx.lineWidth = 2.5;
+      // Draw map outline with strong pulsing effect — BRIGHT CYAN
+      const mapOpacity = 0.6 + Math.sin(time * 0.8) * 0.4;
+      ctx.strokeStyle = `rgba(0, 255, 255, ${mapOpacity})`;
+      ctx.lineWidth = 3;
+      ctx.lineCap = "round";
+      ctx.lineJoin = "round";
       ctx.beginPath();
 
       kazakhstanOutline.forEach((point, i) => {
@@ -67,43 +70,48 @@ export default function KazakhstanMapBackground() {
       ctx.closePath();
       ctx.stroke();
 
-      // Draw filled map area with visible opacity
-      const fillOpacity = 0.08 + Math.sin(time * 0.3) * 0.05;
-      ctx.fillStyle = `rgba(0, 217, 255, ${fillOpacity})`;
+      // Draw filled map area with glow effect
+      const fillOpacity = 0.1 + Math.sin(time * 0.5) * 0.08;
+      ctx.fillStyle = `rgba(0, 255, 255, ${fillOpacity})`;
       ctx.fill();
+
+      // Draw outer glow around map
+      ctx.strokeStyle = `rgba(0, 255, 255, ${0.2 + Math.sin(time * 0.6) * 0.15})`;
+      ctx.lineWidth = 1;
+      ctx.stroke();
 
       // Draw cities with strong twinkling effect
       cities.forEach((city, i) => {
         const x = city.x * canvas.width;
         const y = city.y * canvas.height;
 
-        // Twinkle effect per city — stronger
+        // Twinkle effect per city — strong
         const cityTime = time + i * 0.5;
-        const cityOpacity = 0.5 + Math.sin(cityTime * 1.5) * 0.35;
-        const citySize = city.size + Math.sin(cityTime * 2) * 0.8;
+        const cityOpacity = 0.7 + Math.sin(cityTime * 2) * 0.3;
+        const citySize = city.size + Math.sin(cityTime * 2.5) * 1;
 
-        // City glow — larger and brighter
-        const gradient = ctx.createRadialGradient(x, y, 0, x, y, citySize * 4);
-        gradient.addColorStop(0, `rgba(0, 217, 255, ${cityOpacity * 0.8})`);
-        gradient.addColorStop(0.5, `rgba(0, 217, 255, ${cityOpacity * 0.3})`);
-        gradient.addColorStop(1, `rgba(0, 217, 255, 0)`);
+        // City glow — large and bright
+        const gradient = ctx.createRadialGradient(x, y, 0, x, y, citySize * 5);
+        gradient.addColorStop(0, `rgba(0, 255, 255, ${cityOpacity * 0.9})`);
+        gradient.addColorStop(0.4, `rgba(0, 255, 255, ${cityOpacity * 0.4})`);
+        gradient.addColorStop(1, `rgba(0, 255, 255, 0)`);
 
         ctx.fillStyle = gradient;
         ctx.beginPath();
-        ctx.arc(x, y, citySize * 4, 0, Math.PI * 2);
+        ctx.arc(x, y, citySize * 5, 0, Math.PI * 2);
         ctx.fill();
 
-        // City dot — brighter
-        ctx.fillStyle = `rgba(0, 217, 255, ${0.9 + Math.sin(cityTime * 2) * 0.1})`;
+        // City dot — bright
+        ctx.fillStyle = `rgba(0, 255, 255, ${0.95 + Math.sin(cityTime * 3) * 0.05})`;
         ctx.beginPath();
         ctx.arc(x, y, citySize, 0, Math.PI * 2);
         ctx.fill();
       });
 
-      // Draw connecting lines between major cities (more visible)
-      ctx.strokeStyle = `rgba(0, 217, 255, ${0.1 + Math.sin(time * 0.4) * 0.08})`;
-      ctx.lineWidth = 1.5;
-      ctx.setLineDash([5, 5]);
+      // Draw connecting lines between major cities (visible)
+      ctx.strokeStyle = `rgba(0, 255, 255, ${0.2 + Math.sin(time * 0.5) * 0.15})`;
+      ctx.lineWidth = 2;
+      ctx.setLineDash([8, 4]);
 
       // Almaty - Shymkent
       ctx.beginPath();
@@ -140,7 +148,7 @@ export default function KazakhstanMapBackground() {
     <canvas
       ref={canvasRef}
       className="fixed inset-0 w-full h-full pointer-events-none"
-      style={{ zIndex: 1 }}
+      style={{ zIndex: 0 }}
     />
   );
 }

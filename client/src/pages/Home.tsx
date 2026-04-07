@@ -1,8 +1,6 @@
 import { AnimatePresence, motion } from "framer-motion";
 import { useApp } from "@/contexts/AppContext";
-import AnimatedBackground from "@/components/AnimatedBackground";
 import KazakhstanMapBackground from "@/components/KazakhstanMapBackground";
-import FloatingParticles from "@/components/FloatingParticles";
 import IntroScreen from "@/components/IntroScreen";
 import FilterPanel from "@/components/FilterPanel";
 import ResultsPanel from "@/components/ResultsPanel";
@@ -10,9 +8,8 @@ import BottomNav from "@/components/BottomNav";
 import DebugAuth from "@/components/DebugAuth";
 
 /*
- * Home — Main page with dynamic background that changes per section
- * Each section gets its own color theme for the animated background
- * FloatingParticles adds interactive light dots across all screens
+ * Home — Main page with only Kazakhstan map background
+ * Minimal, clean, focused on the map
  */
 
 const SECTION_THEME: Record<string, "intro" | "filter" | "results"> = {
@@ -44,18 +41,11 @@ const spring = { type: "spring" as const, stiffness: 100, damping: 22, mass: 1.2
 
 export default function Home() {
   const { activeSection, profile } = useApp();
-  const bgTheme = SECTION_THEME[activeSection] || "intro";
 
   return (
-    <div className="min-h-[100dvh] relative overflow-hidden">
-      {/* Kazakhstan map background — muted, twinkling */}
+    <div className="min-h-[100dvh] relative overflow-hidden bg-black">
+      {/* Kazakhstan map background — muted, twinkling on black */}
       <KazakhstanMapBackground />
-
-      {/* Dynamic animated background — changes colors per screen */}
-      <AnimatedBackground theme={bgTheme} />
-
-      {/* Floating particles — interactive light dots */}
-      <FloatingParticles />
 
       {/* Content layer */}
       <div className="relative z-10 max-w-[640px] mx-auto">
