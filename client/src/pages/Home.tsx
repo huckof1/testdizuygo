@@ -1,6 +1,7 @@
 import { AnimatePresence, motion } from "framer-motion";
 import { useApp } from "@/contexts/AppContext";
 import AnimatedBackground from "@/components/AnimatedBackground";
+import KazakhstanMapBackground from "@/components/KazakhstanMapBackground";
 import FloatingParticles from "@/components/FloatingParticles";
 import IntroScreen from "@/components/IntroScreen";
 import FilterPanel from "@/components/FilterPanel";
@@ -47,6 +48,9 @@ export default function Home() {
 
   return (
     <div className="min-h-[100dvh] relative overflow-hidden">
+      {/* Kazakhstan map background — muted, twinkling */}
+      <KazakhstanMapBackground />
+
       {/* Dynamic animated background — changes colors per screen */}
       <AnimatedBackground theme={bgTheme} />
 
