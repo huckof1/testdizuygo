@@ -75,10 +75,10 @@ export default function BottomNav() {
                   transition={{ type: "spring", stiffness: 300, damping: 20 }}
                 >
                   <Icon
-                    className="w-5 h-5 transition-colors duration-300"
+                    className="w-6 h-6 transition-colors duration-300"
                     style={{
-                      color: isActive ? "#00d9ff" : "rgba(255,255,255,0.4)",
-                      filter: isActive ? "drop-shadow(0 0 6px rgba(0,217,255,0.5))" : "none",
+                      color: isActive ? "#00d9ff" : "rgba(255,255,255,0.7)",
+                      filter: isActive ? "drop-shadow(0 0 8px rgba(0,217,255,0.8))" : "drop-shadow(0 0 4px rgba(0,217,255,0.3))",
                     }}
                   />
                 </motion.div>
