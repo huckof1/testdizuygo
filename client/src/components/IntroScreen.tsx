@@ -172,13 +172,7 @@ export default function IntroScreen() {
             </motion.button>
           </motion.div>
 
-          {/* Connection status */}
-          <motion.div variants={fadeUp} className="flex justify-center">
-            <div className="glass-badge success">
-              <span className="w-1.5 h-1.5 rounded-full bg-green-400 animate-pulse" />
-              <span className="text-white/80">{badge || t("connecting")}</span>
-            </div>
-          </motion.div>
+
         </motion.div>
       </motion.div>
 
