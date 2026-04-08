@@ -1,82 +1,268 @@
-import { motion } from "framer-motion";
-import { MapPin, DollarSign, Home } from "lucide-react";
+import { useMemo, useCallback } from "react";
+import { motion, AnimatePresence } from "framer-motion";
+import { Search, Inbox, Filter, Activity } from "lucide-react";
+import { useApp } from "@/contexts/AppContext";
+import ListingCard from "./ListingCard";
+import OwnerLanes from "./OwnerLanes";
+import SourceDiagnostics from "./SourceDiagnostics";
 
 const spring = { type: "spring" as const, stiffness: 250, damping: 25 };
 
-const MOCK_LISTINGS = [
-  { id: 1, title: "Квартира 2-комнатная", city: "Алматы", price: "150,000", period: "месяц", rooms: 2 },
-  { id: 2, title: "Студия в центре", city: "Астана", price: "120,000", period: "месяц", rooms: 1 },
-  { id: 3, title: "Квартира 3-комнатная", city: "Алматы", price: "200,000", period: "месяц", rooms: 3 },
-];
-
 export default function ResultsPanel() {
+  const {
+    t, meta, profile, listings, alerts, source, setSource,
+    activeResultsTab, setActiveResultsTab, resultLane, hasSearched, badge,
+    isScanning, setActiveSection,
+  } = useApp();
+
+  const isPaid = profile?.access_mode === "subscription";
+  const showLanes = isPaid && hasSearched;
+  const showLanePickPrompt = showLanes && !resultLane;
+  const currentItems = activeResultsTab === "alerts" ? alerts : listings;
+
+  const handleGoFilter = useCallback(() => setActiveSection("filter"), [setActiveSection]);
+
+  // Empty state — no search yet
+  if (!hasSearched) {
+    return (
+      <motion.section
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        className="relative flex flex-col items-center justify-center min-h-[60dvh] px-6 py-12"
+      >
+        <motion.div
+          initial={{ y: 30, opacity: 0, scale: 0.95 }}
+          animate={{ y: 0, opacity: 1, scale: 1 }}
+          transition={spring}
+          className="glass-panel p-10 text-center max-w-[340px] relative z-10"
+        >
+          <div className="relative z-10 flex flex-col items-center gap-5">
+            <motion.div
+              animate={{ y: [0, -6, 0] }}
+              transition={{ duration: 3, repeat: Infinity, ease: "easeInOut" }}
+              className="w-16 h-16 rounded-2xl bg-[rgba(234,179,8,0.1)] border border-[rgba(234,179,8,0.2)] flex items-center justify-center"
+            >
+              <Search className="w-7 h-7 text-amber-400" />
+            </motion.div>
+            <div>
+              <h3 className="text-lg font-bold">{t("emptyTitle")}</h3>
+              <p className="mt-2 text-sm leading-relaxed" style={{ color: "var(--text-secondary)" }}>{t("emptySubtitle")}</p>
+            </div>
+            <motion.button
+              whileHover={{ scale: 1.03 }}
+              whileTap={{ scale: 0.97 }}
+              onClick={handleGoFilter}
+              className="glass-btn glass-btn-primary flex items-center gap-2 px-8 py-3 text-sm"
+            >
+              <Filter className="w-4 h-4" />
+              {t("goToFilter")}
+            </motion.button>
+          </div>
+        </motion.div>
+      </motion.section>
+    );
+  }
+
   return (
     <motion.section
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      transition={{ duration: 0.4 }}
+      className="relative pb-32"
+    >
+      {/* Header */}
+      <motion.div
+        initial={{ y: 20, opacity: 0 }}
+        animate={{ y: 0, opacity: 1 }}
+        transition={{ ...spring, delay: 0.1 }}
+        className="px-5 pt-8 pb-4 relative z-10"
+      >
+        <p className="text-[11px] font-bold tracking-[0.2em] uppercase text-amber-400/80">{t("resultsKicker")}</p>
+        <h2 className="mt-2 text-[28px] font-extrabold tracking-[-0.03em] leading-tight">
+          {t("resultsTitle")}
+        </h2>
+        {badge && (
+          <p className="mt-1 text-sm font-mono" style={{ color: "var(--text-secondary)" }}>{badge}</p>
+        )}
+      </motion.div>
+
+      {/* Source filter */}
+      {meta && (
+        <motion.div
+          initial={{ y: 15, opacity: 0 }}
+          animate={{ y: 0, opacity: 1 }}
+          transition={{ ...spring, delay: 0.15 }}
+          className="px-5 mb-5 relative z-10"
+        >
+          <div className="flex gap-2 overflow-x-auto pb-1 scrollbar-none">
+            <motion.button
+              whileTap={{ scale: 0.93 }}
+              whileHover={{ scale: 1.04 }}
+              onClick={() => setSource("all")}
+              className={`glass-chip flex-shrink-0 ${source === "all" ? "active" : ""}`}
+            >
+              {t("allSources")}
+            </motion.button>
+            {meta.sources.map((s) => (
+              <motion.button
+                key={s}
+                whileTap={{ scale: 0.93 }}
+                whileHover={{ scale: 1.04 }}
+                onClick={() => setSource(s)}
+                className={`glass-chip flex-shrink-0 ${source === s ? "active" : ""}`}
+              >
+                {s.toUpperCase()}
+              </motion.button>
+            ))}
+          </div>
+        </motion.div>
+      )}
+
+      {/* Owner lanes */}
+      {showLanes && (
+        <motion.div
+          initial={{ y: 15, opacity: 0 }}
+          animate={{ y: 0, opacity: 1 }}
+          transition={{ ...spring, delay: 0.2 }}
+          className="px-5 mb-4 relative z-10"
+        >
+          <OwnerLanes />
+        </motion.div>
+      )}
+
+      {/* Tabs */}
+      <motion.div
+        initial={{ y: 15, opacity: 0 }}
+        animate={{ y: 0, opacity: 1 }}
+        transition={{ ...spring, delay: 0.25 }}
+        className="px-5 mb-5 relative z-10"
+      >
+        <div className="flex gap-2">
+          <motion.button
+            whileTap={{ scale: 0.93 }}
+            whileHover={{ scale: 1.04 }}
+            onClick={() => setActiveResultsTab("listings")}
+            className={`glass-chip flex-1 justify-center py-2.5 font-semibold ${activeResultsTab === "listings" ? "active" : ""}`}
+          >
+            {t("tabListings")}
+            {listings.length > 0 && <span className="ml-1 text-xs opacity-70">({listings.length})</span>}
+          </motion.button>
+          <motion.button
+            whileTap={{ scale: 0.93 }}
+            whileHover={{ scale: 1.04 }}
+            onClick={() => setActiveResultsTab("alerts")}
+            className={`glass-chip flex-1 justify-center py-2.5 font-semibold ${activeResultsTab === "alerts" ? "active" : ""}`}
+          >
+            {t("tabAlerts")}
+            {alerts.length > 0 && <span className="ml-1 text-xs opacity-70">({alerts.length})</span>}
+          </motion.button>
+          <motion.button
+            whileTap={{ scale: 0.93 }}
+            whileHover={{ scale: 1.04 }}
+            onClick={() => setActiveResultsTab("diagnostics")}
+            className={`glass-chip flex-1 justify-center py-2.5 font-semibold ${activeResultsTab === "diagnostics" ? "active" : ""}`}
+          >
+            <Activity className="w-3.5 h-3.5 inline mr-1" />
+            {t("tabDiagnostics")}
+          </motion.button>
+        </div>
+      </motion.div>
+
+      {/* Lane pick prompt */}
+      {showLanePickPrompt && (
+        <motion.div
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          className="px-5 py-8 text-center relative z-10"
+        >
+          <p className="text-sm" style={{ color: "var(--text-secondary)" }}>{t("ownerLanePickPrompt")}</p>
+        </motion.div>
+      )}
+
+      {/* Content */}
+      {!showLanePickPrompt && (
+        <div className="px-5 relative z-10">
+          <AnimatePresence mode="wait">
+            {activeResultsTab === "diagnostics" ? (
+              <motion.div
+                key="diagnostics"
+                initial={{ opacity: 0, x: 20 }}
+                animate={{ opacity: 1, x: 0 }}
+                exit={{ opacity: 0, x: -20 }}
+                transition={spring}
+              >
+                <SourceDiagnostics />
+              </motion.div>
+            ) : (
+              <motion.div
+                key={activeResultsTab}
+                initial={{ opacity: 0, x: 20 }}
+                animate={{ opacity: 1, x: 0 }}
+                exit={{ opacity: 0, x: -20 }}
+                transition={spring}
+                className="flex flex-col gap-5"
+              >
+                {currentItems.length === 0 ? (
+                  <EmptyList message={t("emptyState")} />
+                ) : (
+                  currentItems.map((item, i) => (
+                    <ListingCard
+                      key={`${item.source}-${item.source_url}-${i}`}
+                      item={item}
+                      isAlert={activeResultsTab === "alerts"}
+                      index={i}
+                    />
+                  ))
+                )}
+              </motion.div>
+            )}
+          </AnimatePresence>
+        </div>
+      )}
+
+      {/* Scanning overlay */}
+      <AnimatePresence>
+        {isScanning && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="fixed inset-0 z-40 flex items-center justify-center"
+          >
+            <div className="absolute inset-0 bg-[rgba(3,7,18,0.7)] backdrop-blur-xl" />
+            <motion.div
+              initial={{ scale: 0.9, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
+              transition={spring}
+              className="glass-panel p-8 text-center relative z-10"
+            >
+              <div className="relative z-10 flex flex-col items-center gap-4">
+                <motion.div
+                  animate={{ rotate: 360 }}
+                  transition={{ duration: 2, repeat: Infinity, ease: "linear" }}
+                  className="w-12 h-12 rounded-full border-2 border-[rgba(255,255,255,0.1)] border-t-amber-400"
+                />
+                <p className="text-sm font-semibold" style={{ color: "var(--text-secondary)" }}>{t("scanning")}</p>
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </motion.section>
+  );
+}
+
+function EmptyList({ message }: { message: string }) {
+  return (
+    <motion.div
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={spring}
-      className="relative pt-6 pb-32 px-4"
+      className="glass-panel p-10 text-center"
     >
-      <div className="space-y-1 mb-6">
-        <h2 className="text-xl font-black" style={{
-          background: "linear-gradient(135deg, #00d9ff 0%, #0099cc 100%)",
-          WebkitBackgroundClip: "text",
-          WebkitTextFillColor: "transparent",
-          backgroundClip: "text",
-        }}>
-          Результаты поиска
-        </h2>
-        <p className="text-xs text-white/50">Найдено {MOCK_LISTINGS.length} объявлений</p>
+      <div className="relative z-10 flex flex-col items-center gap-4">
+        <Inbox className="w-10 h-10" style={{ color: "var(--text-tertiary)" }} />
+        <p className="text-sm" style={{ color: "var(--text-secondary)" }}>{message}</p>
       </div>
-
-      <div className="space-y-3">
-        {MOCK_LISTINGS.map((listing, idx) => (
-          <motion.div
-            key={listing.id}
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ ...spring, delay: idx * 0.1 }}
-            whileHover={{ scale: 1.02 }}
-            className="p-4 rounded-lg border border-white/10 bg-white/5 hover:bg-white/10 transition-all cursor-pointer"
-            style={{ backdropFilter: "blur(10px)" }}
-          >
-            <div className="space-y-2">
-              <h3 className="font-bold text-white">{listing.title}</h3>
-              
-              <div className="flex items-center gap-4 text-xs text-white/70">
-                <div className="flex items-center gap-1">
-                  <MapPin className="w-3 h-3 text-cyan-400" />
-                  {listing.city}
-                </div>
-                <div className="flex items-center gap-1">
-                  <Home className="w-3 h-3 text-cyan-400" />
-                  {listing.rooms} комн.
-                </div>
-              </div>
-
-              <div className="flex items-baseline gap-1 pt-2 border-t border-white/5">
-                <DollarSign className="w-4 h-4 text-cyan-400" />
-                <span className="font-bold text-lg text-cyan-400">{listing.price}</span>
-                <span className="text-xs text-white/50">/{listing.period}</span>
-              </div>
-            </div>
-          </motion.div>
-        ))}
-      </div>
-
-      <motion.button
-        whileHover={{ scale: 1.02 }}
-        whileTap={{ scale: 0.98 }}
-        className="w-full mt-6 py-3 rounded-lg font-bold text-base transition-all"
-        style={{
-          background: "rgba(255,255,255,0.05)",
-          color: "#fff",
-          border: "1px solid rgba(255,255,255,0.1)",
-          backdropFilter: "blur(10px)",
-        }}
-      >
-        Загрузить ещё
-      </motion.button>
-    </motion.section>
+    </motion.div>
   );
 }

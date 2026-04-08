@@ -1,5 +1,6 @@
 import { motion } from "framer-motion";
 import { Home, SlidersHorizontal, LayoutList } from "lucide-react";
+import { useApp } from "@/contexts/AppContext";
 
 /*
  * BottomNav — Minimal transparent tab bar
@@ -8,16 +9,15 @@ import { Home, SlidersHorizontal, LayoutList } from "lucide-react";
  * - Compact design
  */
 
-interface BottomNavProps {
-  activeSection: "home" | "filter" | "results";
-  onSectionChange: (section: "home" | "filter" | "results") => void;
-}
+export default function BottomNav() {
+  const { t, profile, activeSection, setActiveSection, hasSearched } = useApp();
 
-export default function BottomNav({ activeSection, onSectionChange }: BottomNavProps) {
+  if (!profile) return null;
+
   const items = [
-    { id: "home" as const, icon: Home, label: "Home", disabled: false },
-    { id: "filter" as const, icon: SlidersHorizontal, label: "Filter", disabled: false },
-    { id: "results" as const, icon: LayoutList, label: "Results", disabled: false },
+    { id: "home" as const, icon: Home, label: t("navHome"), disabled: false },
+    { id: "filter" as const, icon: SlidersHorizontal, label: t("navFilter"), disabled: false },
+    { id: "results" as const, icon: LayoutList, label: t("navResults"), disabled: !hasSearched },
   ];
 
   return (
@@ -38,7 +38,7 @@ export default function BottomNav({ activeSection, onSectionChange }: BottomNavP
                 whileTap={{ scale: 0.85 }}
                 whileHover={{ scale: 1.05 }}
                 disabled={item.disabled}
-                onClick={() => onSectionChange(item.id)}
+                onClick={() => setActiveSection(item.id)}
                 className={`relative flex flex-col items-center gap-0.5 py-1.5 px-3 rounded-xl transition-all duration-300 ${
                   item.disabled ? "opacity-25 pointer-events-none" : ""
                 }`}

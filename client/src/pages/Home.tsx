@@ -1,14 +1,16 @@
 import { AnimatePresence, motion } from "framer-motion";
-import { useState, useEffect } from "react";
+import { useEffect } from "react";
+import { useApp } from "@/contexts/AppContext";
 import WavingFlagBackground from "@/components/WavingFlagBackground";
 import IntroScreen from "@/components/IntroScreen";
 import FilterPanel from "@/components/FilterPanel";
 import ResultsPanel from "@/components/ResultsPanel";
 import BottomNav from "@/components/BottomNav";
+import DebugAuth from "@/components/DebugAuth";
 
 /*
  * Home — Main page with waving flag background
- * UI/Design template only — no logic
+ * Smooth, flowing, meditative
  */
 
 const SECTION_THEME: Record<string, "intro" | "filter" | "results"> = {
@@ -39,7 +41,7 @@ const TRANSITIONS = {
 const spring = { type: "spring" as const, stiffness: 100, damping: 22, mass: 1.2 };
 
 export default function Home() {
-  const [activeSection, setActiveSection] = useState<"home" | "filter" | "results">("home");
+  const { activeSection, profile } = useApp();
 
   // Scroll to top when section changes
   useEffect(() => {
@@ -47,7 +49,7 @@ export default function Home() {
   }, [activeSection]);
 
   return (
-    <div className="min-h-[100dvh] relative bg-black">
+      <div className="min-h-[100dvh] relative bg-black">
       {/* Waving flag background — smooth turquoise waves */}
       <WavingFlagBackground />
 
@@ -61,10 +63,11 @@ export default function Home() {
               transition={spring}
             >
               <IntroScreen />
+              <DebugAuth />
             </motion.div>
           )}
 
-          {activeSection === "filter" && (
+          {activeSection === "filter" && profile && (
             <motion.div
               key="filter"
               {...TRANSITIONS.filter}
@@ -85,7 +88,7 @@ export default function Home() {
           )}
         </AnimatePresence>
 
-        <BottomNav activeSection={activeSection} onSectionChange={setActiveSection} />
+        <BottomNav />
       </div>
     </div>
   );

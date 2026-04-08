@@ -1,5 +1,7 @@
 import { motion } from "framer-motion";
 import { Sparkles, ArrowRight, Globe, Zap } from "lucide-react";
+import { useApp } from "@/contexts/AppContext";
+import type { Language } from "@/lib/i18n";
 
 /*
  * IntroScreen — Modern Creative Design
@@ -10,7 +12,7 @@ import { Sparkles, ArrowRight, Globe, Zap } from "lucide-react";
  * - Turquoise accent color throughout
  */
 
-const LANG_OPTIONS = [
+const LANG_OPTIONS: { value: Language; label: string }[] = [
   { value: "ru", label: "RU" },
   { value: "kk", label: "KZ" },
   { value: "en", label: "EN" },
@@ -42,109 +44,192 @@ const float = {
 };
 
 export default function IntroScreen() {
+  const { t, lang, setLang, chooseIntroMode } = useApp();
+
   return (
     <motion.section
-      initial="hidden"
-      animate="show"
-      variants={stagger}
-      className="relative pt-8 pb-32 px-4"
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      exit={{ opacity: 0, scale: 0.95 }}
+      transition={{ duration: 0.6 }}
+      className="relative h-[100dvh] flex flex-col items-center justify-center px-4 py-6 z-10 overflow-hidden"
     >
-      {/* Decorative floating elements */}
+      {/* Floating accent elements */}
       <motion.div
         variants={float}
-        className="absolute top-12 right-8 w-16 h-16 rounded-full"
+        animate="animate"
+        className="absolute top-20 right-10 w-32 h-32 rounded-full"
         style={{
-          background: "radial-gradient(circle, rgba(0,217,255,0.1) 0%, transparent 70%)",
-          boxShadow: "0 0 30px rgba(0,217,255,0.1)",
+          background: "radial-gradient(ellipse at 30% 30%, rgba(0,217,255,0.15), transparent 70%)",
+          filter: "blur(40px)",
+        }}
+      />
+      <motion.div
+        variants={float}
+        animate="animate"
+        transition={{ duration: 8, delay: 1 }}
+        className="absolute bottom-32 left-5 w-40 h-40 rounded-full"
+        style={{
+          background: "radial-gradient(ellipse at 50% 50%, rgba(0,217,255,0.1), transparent 60%)",
+          filter: "blur(50px)",
         }}
       />
 
-      <div className="space-y-6">
-        {/* Logo & Tagline */}
-        <motion.div variants={slideInLeft} className="flex items-center gap-2">
-          <Sparkles className="w-5 h-5 text-cyan-400" />
-          <span className="text-xs font-bold tracking-widest text-cyan-400 uppercase">
-            Поиск квартир
-          </span>
-        </motion.div>
+      {/* Main card with asymmetric design */}
+      <motion.div
+        initial={{ y: 80, opacity: 0, scale: 0.85, filter: "blur(12px)" }}
+        animate={{ y: 0, opacity: 1, scale: 1, filter: "blur(0px)" }}
+        transition={{ type: "spring", stiffness: 60, damping: 20, delay: 0.1 }}
+        className="glass-panel w-full max-w-[420px] p-7 relative bg-white/15 backdrop-blur-3xl border border-white/20"
+      >
+        {/* Decorative corner accent */}
+        <div className="absolute -top-1 -right-1 w-20 h-20 rounded-full border border-cyan-400/30" />
+        <div className="absolute -bottom-2 -left-2 w-16 h-16 rounded-full border border-cyan-400/20" />
 
-        {/* Main Heading */}
-        <motion.div variants={fadeUp} className="space-y-2">
-          <h1 className="text-4xl font-black leading-tight" style={{
-            background: "linear-gradient(135deg, #00d9ff 0%, #0099cc 100%)",
-            WebkitBackgroundClip: "text",
-            WebkitTextFillColor: "transparent",
-            backgroundClip: "text",
-          }}>
-            UYGO
-          </h1>
-          <p className="text-sm text-white/70 leading-relaxed">
-            Аренда без кнопочного хаоса. На первом экране только два действия: открыть платный доступ или быстро попробовать бесплатно.
-          </p>
-        </motion.div>
+        <motion.div
+          variants={stagger}
+          initial="hidden"
+          animate="show"
+          className="relative z-10 flex flex-col gap-5"
+        >
+          {/* Eyebrow with icon */}
+          <motion.div variants={fadeUp} className="flex items-center gap-2">
+            <motion.div
+              animate={{ rotate: [0, 20, -20, 0], scale: [1, 1.3, 1.1, 1] }}
+              transition={{ duration: 5, repeat: Infinity, ease: "easeInOut" }}
+            >
+              <Zap className="w-4 h-4 text-cyan-400" />
+            </motion.div>
+            <span className="text-[10px] font-bold tracking-[0.2em] uppercase text-cyan-400/95 font-['Space_Grotesk']">
+              {t("introEyebrow")}
+            </span>
+          </motion.div>
 
-        {/* Language Selector */}
-        <motion.div variants={fadeUp} className="space-y-2">
-          <div className="flex items-center gap-2 mb-2">
-            <Globe className="w-4 h-4 text-cyan-400" />
-            <span className="text-xs text-white/60 font-semibold">ЯЗЫК</span>
-          </div>
-          <div className="flex gap-2">
-            {LANG_OPTIONS.map((opt) => (
-              <motion.button
-                key={opt.value}
-                whileHover={{ scale: 1.05 }}
-                whileTap={{ scale: 0.95 }}
-                className="px-4 py-2 rounded-lg text-sm font-bold transition-all duration-300"
+          {/* Brand name — bold and modern with shimmer effect */}
+          <motion.div variants={slideInLeft} className="relative">
+            <style>{`
+              @keyframes shimmer-gradient {
+                0% { background-position: 0% 50%; }
+                50% { background-position: 100% 50%; }
+                100% { background-position: 0% 50%; }
+              }
+              .shimmer-text {
+                background: linear-gradient(
+                  135deg,
+                  #ffffff 0%,
+                  #e0f2fe 20%,
+                  #00d9ff 40%,
+                  #00b8d4 60%,
+                  #e0f2fe 80%,
+                  #ffffff 100%
+                );
+                background-size: 200% 200%;
+                animation: shimmer-gradient 4s ease-in-out infinite;
+                -webkit-background-clip: text;
+                -webkit-text-fill-color: transparent;
+                background-clip: text;
+              }
+            `}</style>
+            <h1
+              className="text-[48px] font-black leading-none tracking-[-0.03em] relative font-['Space_Grotesk'] shimmer-text"
+              style={{
+                filter: "drop-shadow(0 0 30px rgba(0,217,255,0.3))",
+              }}
+            >
+              {t("brandTitle")}
+            </h1>
+          </motion.div>
+
+          {/* Subtitle — refined */}
+          <motion.p
+            variants={fadeUp}
+            className="text-[13px] leading-[1.6] font-medium text-white/75 max-w-sm"
+          >
+            {t("introText")}
+          </motion.p>
+
+          {/* Language switcher — modern style */}
+          <motion.div variants={fadeUp} className="pt-0">
+            <div className="flex items-center gap-2 mb-2">
+              <Globe className="w-3.5 h-3.5 text-cyan-400/80" />
+              <span className="text-[10px] font-bold uppercase tracking-wider text-cyan-400/80 font-['Space_Grotesk']">
+                {t("introLanguage")}
+              </span>
+            </div>
+            <div className="flex gap-2">
+              {LANG_OPTIONS.map((opt) => (
+                <motion.button
+                  key={opt.value}
+                  whileHover={{ scale: 1.06, y: -1 }}
+                  whileTap={{ scale: 0.92 }}
+                  onClick={() => setLang(opt.value)}
+                  className={`flex-1 px-3 py-2.5 rounded-lg font-bold text-xs transition-all duration-300 ${
+                    lang === opt.value
+                      ? "bg-gradient-to-r from-cyan-500 to-cyan-400 text-gray-900 shadow-lg shadow-cyan-500/40 border border-cyan-400"
+                      : "bg-white/10 text-white/70 border border-white/20 hover:bg-white/15 hover:text-white/90"
+                  }`}
+                >
+                  {opt.label}
+                </motion.button>
+              ))}
+            </div>
+          </motion.div>
+
+          {/* CTA buttons — modern and bold */}
+          <motion.div variants={fadeUp} className="flex flex-col gap-2.5 pt-1">
+            {/* Primary button */}
+            <motion.button
+              whileHover={{ scale: 1.02, y: -2 }}
+              whileTap={{ scale: 0.95 }}
+              onClick={() => chooseIntroMode("subscription")}
+              className="relative w-full py-3 px-5 rounded-lg font-bold text-[13px] text-white overflow-hidden group"
+              style={{
+                background: "linear-gradient(135deg, #00d9ff 0%, #00b8d4 100%)",
+                boxShadow: "0 0 30px rgba(0,217,255,0.4), inset 0 1px 0 rgba(255,255,255,0.3)",
+              }}
+            >
+              <span className="relative z-10 flex items-center justify-center gap-2">
+                {t("pay")}
+                <ArrowRight className="w-5 h-5" />
+              </span>
+              {/* Shimmer effect */}
+              <motion.div
+                className="absolute inset-0 pointer-events-none"
                 style={{
-                  background: opt.value === "ru" ? "linear-gradient(135deg, #00d9ff 0%, #0099cc 100%)" : "rgba(255,255,255,0.05)",
-                  color: opt.value === "ru" ? "#000" : "#fff",
-                  border: "1px solid " + (opt.value === "ru" ? "transparent" : "rgba(255,255,255,0.1)"),
+                  background: "linear-gradient(105deg, transparent 30%, rgba(255,255,255,0.3) 50%, transparent 70%)",
                 }}
-              >
-                {opt.label}
-              </motion.button>
-            ))}
-          </div>
-        </motion.div>
+                animate={{ x: ["-100%", "200%"] }}
+                transition={{ duration: 3, repeat: Infinity, repeatDelay: 4, ease: "easeInOut" as const }}
+              />
+            </motion.button>
 
-        {/* CTA Buttons */}
-        <motion.div variants={fadeUp} className="space-y-3 pt-4">
-          <motion.button
-            whileHover={{ scale: 1.02, boxShadow: "0 0 30px rgba(0,217,255,0.4)" }}
-            whileTap={{ scale: 0.98 }}
-            className="w-full py-3 rounded-lg font-bold text-base transition-all duration-300 flex items-center justify-center gap-2"
-            style={{
-              background: "linear-gradient(135deg, #00d9ff 0%, #0099cc 100%)",
-              color: "#000",
-              boxShadow: "0 0 20px rgba(0,217,255,0.3)",
-            }}
-          >
-            Оплатить <ArrowRight className="w-4 h-4" />
-          </motion.button>
-
-          <motion.button
-            whileHover={{ scale: 1.02, borderColor: "rgba(0,217,255,0.5)" }}
-            whileTap={{ scale: 0.98 }}
-            className="w-full py-3 rounded-lg font-bold text-base transition-all duration-300"
-            style={{
-              background: "rgba(255,255,255,0.05)",
-              color: "#fff",
-              border: "1px solid rgba(255,255,255,0.1)",
-              backdropFilter: "blur(10px)",
-            }}
-          >
-            Попробовать бесплатно
-          </motion.button>
+            {/* Secondary button */}
+            <motion.button
+              whileHover={{ scale: 1.02, y: -1 }}
+              whileTap={{ scale: 0.95 }}
+              onClick={() => chooseIntroMode("trial")}
+              className="w-full py-2.5 px-5 rounded-lg font-bold text-[13px] text-white transition-all duration-300"
+              style={{
+                background: "rgba(255,255,255,0.08)",
+                border: "1.5px solid rgba(0,217,255,0.4)",
+                boxShadow: "inset 0 1px 0 rgba(255,255,255,0.1)",
+              }}
+            >
+              {t("tryFree")}
+            </motion.button>
+          </motion.div>
         </motion.div>
+      </motion.div>
 
-        {/* Footer Info */}
-        <motion.div variants={fadeUp} className="pt-4 text-center">
-          <p className="text-xs text-white/40">
-            UYGO · 2026
-          </p>
-        </motion.div>
-      </div>
+      {/* Bottom branding — modern style */}
+      <motion.p
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        transition={{ delay: 1.8 }}
+        className="mt-6 text-[10px] font-bold tracking-[0.15em] uppercase text-cyan-400/40 font-['Space_Grotesk']"
+      >
+        UYGO &middot; {new Date().getFullYear()}
+      </motion.p>
     </motion.section>
   );
 }
