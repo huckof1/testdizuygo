@@ -105,16 +105,35 @@ export default function IntroScreen() {
             </span>
           </motion.div>
 
-          {/* Brand name — bold and modern */}
+          {/* Brand name — bold and modern with shimmer effect */}
           <motion.div variants={slideInLeft} className="relative">
+            <style>{`
+              @keyframes shimmer-gradient {
+                0% { background-position: 0% 50%; }
+                50% { background-position: 100% 50%; }
+                100% { background-position: 0% 50%; }
+              }
+              .shimmer-text {
+                background: linear-gradient(
+                  135deg,
+                  #ffffff 0%,
+                  #e0f2fe 20%,
+                  #00d9ff 40%,
+                  #00b8d4 60%,
+                  #e0f2fe 80%,
+                  #ffffff 100%
+                );
+                background-size: 200% 200%;
+                animation: shimmer-gradient 4s ease-in-out infinite;
+                -webkit-background-clip: text;
+                -webkit-text-fill-color: transparent;
+                background-clip: text;
+              }
+            `}</style>
             <h1
-              className="text-[64px] font-black leading-none tracking-[-0.03em] relative font-['Space_Grotesk']"
+              className="text-[64px] font-black leading-none tracking-[-0.03em] relative font-['Space_Grotesk'] shimmer-text"
               style={{
-                background: "linear-gradient(135deg, #ffffff 0%, #e0f2fe 30%, #00d9ff 70%, #00b8d4 100%)",
-                WebkitBackgroundClip: "text",
-                WebkitTextFillColor: "transparent",
-                backgroundClip: "text",
-                filter: "drop-shadow(0 0 30px rgba(0,217,255,0.2))",
+                filter: "drop-shadow(0 0 30px rgba(0,217,255,0.3))",
               }}
             >
               {t("brandTitle")}
