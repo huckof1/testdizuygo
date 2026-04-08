@@ -101,7 +101,7 @@ export default function FilterPanel() {
         transition={{ ...spring, delay: 0.1 }}
         className="pt-8 pb-6 relative z-10"
       >
-        <p className="text-[11px] font-bold tracking-[0.2em] uppercase text-amber-400/80">{t("filterKicker")}</p>
+        <p className="text-[11px] font-bold tracking-[0.2em] uppercase text-cyan-400/80">{t("filterKicker")}</p>
         <h2 className="mt-2 text-[28px] font-extrabold tracking-[-0.03em] leading-tight">
           {t("filterTitle")}
         </h2>
@@ -117,7 +117,7 @@ export default function FilterPanel() {
         >
           <div className="relative z-10 flex flex-col gap-3">
             <div className="flex items-center gap-2">
-              <MapPin className="w-4 h-4 text-[oklch(0.82_0.16_75)]" />
+              <MapPin className="w-4 h-4 text-cyan-400" />
               <label className="text-sm font-semibold text-[oklch(0.7_0.015_260)]">{t("cityField")}</label>
             </div>
             <div className="relative">
@@ -303,13 +303,24 @@ export default function FilterPanel() {
         >
           <div className="relative z-10 flex flex-col gap-3">
             <label className="text-sm font-semibold text-[oklch(0.7_0.015_260)]">{t("roomsField")}</label>
-            <div className="flex flex-wrap gap-2">
+            <div className="grid grid-cols-3 gap-2">
               {roomOptions.map((opt) => (
                 <motion.button
                   key={opt.value}
                   whileTap={{ scale: 0.93 }}
+                  whileHover={{ scale: 1.05, y: -2 }}
                   onClick={() => handleRoomChange(opt.value)}
-                  className={`glass-chip ${currentRoomValue === opt.value ? "active" : ""}`}
+                  className={`glass-chip justify-center py-3 font-semibold transition-all duration-300 ${
+                    currentRoomValue === opt.value
+                      ? "active bg-gradient-to-r from-cyan-500 to-cyan-400 text-gray-900 shadow-lg shadow-cyan-500/40"
+                      : "hover:bg-white/15 hover:border-cyan-400/50"
+                  }`}
+                  style={{
+                    background:
+                      currentRoomValue === opt.value
+                        ? "linear-gradient(135deg, #00d9ff 0%, #00b8d4 100%)"
+                        : undefined,
+                  }}
                 >
                   {t(opt.labelKey)}
                 </motion.button>
