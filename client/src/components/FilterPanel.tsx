@@ -220,7 +220,7 @@ export default function FilterPanel() {
                     animate={{ opacity: 1, y: 0, scale: 1 }}
                     exit={{ opacity: 0, y: -8, scale: 0.98 }}
                     transition={spring}
-                    className="absolute top-full left-0 right-0 mt-1 z-30 glass-panel p-1.5 max-h-[calc(100vh-200px)] overflow-y-auto scrollbar-none"
+                    className="absolute top-full left-0 right-0 mt-1 z-50 glass-panel p-1.5 max-h-[280px] overflow-y-auto scrollbar-thin scrollbar-thumb-cyan-400/50 scrollbar-track-transparent"
                   >
                     {citySuggestions.map((city) => {
                       const label = city.labels.ru || city.labels.en || city.code;
