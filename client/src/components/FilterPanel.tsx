@@ -84,10 +84,10 @@ export default function FilterPanel() {
   const citySuggestions = useMemo(() => {
     if (!meta) return [];
     const q = localCity.trim().toLowerCase();
-    if (!q) return meta.popular_cities || meta.cities.slice(0, 15);
+    if (!q) return meta.cities || [];
     return meta.cities.filter((c) =>
       [c.code, c.labels.ru, c.labels.kk, c.labels.en].join(" ").toLowerCase().includes(q),
-    ).slice(0, 15);
+    );
   }, [meta, localCity]);
 
   const currentRoomValue = useMemo(() => {
@@ -220,7 +220,7 @@ export default function FilterPanel() {
                     animate={{ opacity: 1, y: 0, scale: 1 }}
                     exit={{ opacity: 0, y: -8, scale: 0.98 }}
                     transition={spring}
-                    className="absolute top-full left-0 right-0 mt-1 z-50 glass-panel p-1.5 max-h-[280px] overflow-y-auto scrollbar-thin scrollbar-thumb-cyan-400/50 scrollbar-track-transparent"
+                    className="absolute top-full left-0 right-0 mt-1 z-50 glass-panel p-1.5 max-h-[400px] overflow-y-auto scrollbar-thin scrollbar-thumb-cyan-400/50 scrollbar-track-transparent rounded-lg"
                   >
                     {citySuggestions.map((city) => {
                       const label = city.labels.ru || city.labels.en || city.code;
