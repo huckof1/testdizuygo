@@ -102,7 +102,7 @@ export default function FilterPanel() {
         className="pt-8 pb-6 relative z-10"
       >
         <p className="text-[11px] font-bold tracking-[0.2em] uppercase text-cyan-400/80">{t("filterKicker")}</p>
-        <h2 className="mt-2 text-[28px] font-extrabold tracking-[-0.03em] leading-tight">
+        <h2 className="mt-2 text-[28px] font-extrabold tracking-[-0.03em] leading-tight text-cyan-400">
           {t("filterTitle")}
         </h2>
       </motion.div>
