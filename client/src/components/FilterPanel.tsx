@@ -1,7 +1,14 @@
-import { useState, useMemo, useCallback } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Search, Loader2, MapPin, ChevronDown } from "lucide-react";
 import { useApp } from "@/contexts/AppContext";
+import { useState, useMemo, useCallback } from "react";
+
+/*
+ * FilterPanel — Accordion-style collapsible sections
+ * - Each section expands on click
+ * - Shows only entered data when collapsed
+ * - Compact mobile-first design
+ */
 
 const RENTAL_TERM_OPTIONS = [
   { value: "long", labelKey: "rentalLong" },
@@ -44,6 +51,7 @@ export default function FilterPanel() {
   const { t, meta, profile, updateProfile, runScan, isScanning, roomOptions } = useApp();
   const [cityQuery, setCityQuery] = useState(profile?.city || "");
   const [showCitySuggestions, setShowCitySuggestions] = useState(false);
+  const [expandedSection, setExpandedSection] = useState<string | null>("city");
 
   const isPaid = profile?.access_mode === "subscription";
 
@@ -85,6 +93,50 @@ export default function FilterPanel() {
 
   if (!profile || !meta) return null;
 
+  const AccordionSection = ({ id, title, children, summary }: { id: string; title: string; children: React.ReactNode; summary?: string }) => {
+    const isExpanded = expandedSection === id;
+    return (
+      <motion.div
+        initial={{ opacity: 0, y: 10 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ ...spring, delay: 0.05 }}
+        className="glass-panel overflow-hidden"
+      >
+        <motion.button
+          onClick={() => setExpandedSection(isExpanded ? null : id)}
+          className="w-full p-3.5 flex items-center justify-between hover:bg-white/5 transition-colors"
+        >
+          <div className="flex items-center gap-2 text-left">
+            <span className="text-sm font-semibold text-cyan-400">{title}</span>
+            {summary && !isExpanded && <span className="text-xs text-white/60">{summary}</span>}
+          </div>
+          <motion.div
+            animate={{ rotate: isExpanded ? 180 : 0 }}
+            transition={{ duration: 0.2 }}
+          >
+            <ChevronDown className="w-4 h-4 text-cyan-400" />
+          </motion.div>
+        </motion.button>
+
+        <AnimatePresence>
+          {isExpanded && (
+            <motion.div
+              initial={{ height: 0, opacity: 0 }}
+              animate={{ height: "auto", opacity: 1 }}
+              exit={{ height: 0, opacity: 0 }}
+              transition={{ duration: 0.2 }}
+              className="overflow-hidden border-t border-white/10"
+            >
+              <div className="p-3.5 flex flex-col gap-2.5">
+                {children}
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </motion.div>
+    );
+  };
+
   return (
     <motion.section
       initial={{ opacity: 0 }}
@@ -92,8 +144,6 @@ export default function FilterPanel() {
       transition={{ duration: 0.4 }}
       className="relative pb-24 px-4 h-[100dvh] flex flex-col"
     >
-      {/* Background handled by AnimatedBackground in Home.tsx */}
-
       {/* Header */}
       <motion.div
         initial={{ y: 20, opacity: 0 }}
@@ -107,29 +157,24 @@ export default function FilterPanel() {
         </h2>
       </motion.div>
 
-      <div className="relative z-10 flex flex-col gap-3 flex-1 overflow-y-auto scrollbar-none">
+      <div className="relative z-10 flex flex-col gap-2 flex-1 overflow-y-auto scrollbar-none">
         {/* City */}
-        <motion.div
-          initial={{ y: 20, opacity: 0 }}
-          animate={{ y: 0, opacity: 1 }}
-          transition={{ ...spring, delay: 0.15 }}
-          className="glass-panel p-3.5"
+        <AccordionSection
+          id="city"
+          title={t("cityField")}
+          summary={profile.city ? `${profile.city}${profile.district ? `, ${profile.district}` : ""}` : undefined}
         >
-          <div className="relative z-10 flex flex-col gap-2">
-            <div className="flex items-center gap-1.5">
-              <MapPin className="w-3.5 h-3.5 text-cyan-400" />
-              <label className="text-xs font-semibold text-[oklch(0.7_0.015_260)]">{t("cityField")}</label>
-            </div>
+          <div className="flex flex-col gap-2">
             <div className="relative">
               <input
                 type="text"
-                className="glass-input w-full"
+                className="glass-input w-full text-sm"
                 placeholder={t("cityPlaceholder")}
                 value={cityQuery}
                 onChange={(e) => { setCityQuery(e.target.value); setShowCitySuggestions(true); }}
                 onFocus={() => setShowCitySuggestions(true)}
               />
-              <ChevronDown className="absolute right-4 top-1/2 -translate-y-1/2 w-4 h-4 text-[oklch(0.4_0.01_260)]" />
+              <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-[oklch(0.4_0.01_260)]" />
 
               <AnimatePresence>
                 {showCitySuggestions && citySuggestions.length > 0 && (
@@ -138,7 +183,7 @@ export default function FilterPanel() {
                     animate={{ opacity: 1, y: 0, scale: 1 }}
                     exit={{ opacity: 0, y: -8, scale: 0.98 }}
                     transition={spring}
-                    className="absolute top-full left-0 right-0 mt-2 z-30 glass-panel p-2 max-h-[240px] overflow-y-auto scrollbar-none"
+                    className="absolute top-full left-0 right-0 mt-1 z-30 glass-panel p-1.5 max-h-[180px] overflow-y-auto scrollbar-none"
                   >
                     {citySuggestions.map((city) => {
                       const label = city.labels.ru || city.labels.en || city.code;
@@ -146,7 +191,7 @@ export default function FilterPanel() {
                         <motion.button
                           key={city.code}
                           whileTap={{ scale: 0.97 }}
-                          className="w-full text-left px-4 py-3 rounded-xl text-sm font-medium hover:bg-[oklch(1_0_0/6%)] transition-colors"
+                          className="w-full text-left px-3 py-2 rounded-lg text-xs font-medium hover:bg-[oklch(1_0_0/6%)] transition-colors"
                           onClick={() => { setCityQuery(label); updateProfile({ city: label }); setShowCitySuggestions(false); }}
                         >
                           {label}
@@ -158,26 +203,23 @@ export default function FilterPanel() {
               </AnimatePresence>
             </div>
 
-            {/* District */}
             <input
               type="text"
-              className="glass-input w-full"
+              className="glass-input w-full text-sm"
               placeholder={t("districtPlaceholder")}
               value={profile.district || ""}
               onChange={(e) => updateProfile({ district: e.target.value })}
             />
           </div>
-        </motion.div>
+        </AccordionSection>
 
         {/* Rental term + Payment period */}
-        <motion.div
-          initial={{ y: 20, opacity: 0 }}
-          animate={{ y: 0, opacity: 1 }}
-          transition={{ ...spring, delay: 0.25 }}
-          className="glass-panel p-5"
+        <AccordionSection
+          id="rental"
+          title={t("rentalTermField")}
+          summary={`${t(profile.rental_term === "short" ? "rentalShort" : "rentalLong")} • ${t(profile.payment_period === "monthly" ? "paymentMonthly" : profile.payment_period === "daily" ? "paymentDaily" : "paymentHourly")}`}
         >
-          <div className="relative z-10 flex flex-col gap-4">
-            <label className="text-sm font-semibold text-[oklch(0.7_0.015_260)]">{t("rentalTermField")}</label>
+          <div className="flex flex-col gap-2.5">
             <div className="flex gap-2">
               {RENTAL_TERM_OPTIONS.map((opt) => (
                 <motion.button
@@ -185,14 +227,13 @@ export default function FilterPanel() {
                   whileTap={{ scale: 0.93 }}
                   whileHover={{ scale: 1.04 }}
                   onClick={() => handleRentalTermChange(opt.value)}
-                  className={`glass-chip flex-1 justify-center py-2.5 font-semibold ${profile.rental_term === opt.value ? "active" : ""}`}
+                  className={`glass-chip flex-1 justify-center py-2 font-semibold text-xs ${profile.rental_term === opt.value ? "active" : ""}`}
                 >
                   {t(opt.labelKey)}
                 </motion.button>
               ))}
             </div>
 
-            <label className="text-sm font-semibold text-[oklch(0.7_0.015_260)]">{t("paymentPeriodField")}</label>
             <div className="flex gap-2">
               {paymentOptions.map((opt) => (
                 <motion.button
@@ -200,147 +241,135 @@ export default function FilterPanel() {
                   whileTap={{ scale: 0.93 }}
                   whileHover={{ scale: 1.04 }}
                   onClick={() => updateProfile({ payment_period: opt.value })}
-                  className={`glass-chip flex-1 justify-center py-2.5 font-semibold ${profile.payment_period === opt.value ? "active" : ""}`}
+                  className={`glass-chip flex-1 justify-center py-2 font-semibold text-xs ${profile.payment_period === opt.value ? "active" : ""}`}
                 >
                   {t(opt.labelKey)}
                 </motion.button>
               ))}
             </div>
           </div>
-        </motion.div>
+        </AccordionSection>
 
         {/* Price range */}
-        <motion.div
-          initial={{ y: 20, opacity: 0 }}
-          animate={{ y: 0, opacity: 1 }}
-          transition={{ ...spring, delay: 0.35 }}
-          className="glass-panel p-5"
+        <AccordionSection
+          id="price"
+          title={t("priceFromField")}
+          summary={`${profile.min_price_kzt ? formatPreset(profile.min_price_kzt) : "—"} — ${profile.max_price_kzt ? formatPreset(profile.max_price_kzt) : "—"}`}
         >
-          <div className="relative z-10 flex flex-col gap-3">
-            <label className="text-sm font-semibold text-[oklch(0.7_0.015_260)]">{t("priceFromField")} — {t("priceToField")}</label>
-            <div className="flex gap-3">
-              <div className="flex-1 flex flex-col gap-2">
-                <input
-                  type="number"
-                  className="glass-input font-mono text-sm"
-                  step={budgetConfig.step}
-                  placeholder={t("priceFromField")}
-                  value={profile.min_price_kzt ?? ""}
-                  onChange={(e) => updateProfile({ min_price_kzt: e.target.value ? Number(e.target.value) : null })}
-                />
-                <div className="flex flex-wrap gap-1.5">
-                  {budgetConfig.fromPresets.map((v) => (
-                    <motion.button
-                      key={v}
-                      whileTap={{ scale: 0.93 }}
-                      className={`glass-chip text-xs font-mono ${profile.min_price_kzt === v ? "active" : ""}`}
-                      onClick={() => updateProfile({ min_price_kzt: v })}
-                    >
-                      {formatPreset(v)}
-                    </motion.button>
-                  ))}
-                </div>
-              </div>
-              <div className="flex-1 flex flex-col gap-2">
-                <input
-                  type="number"
-                  className="glass-input font-mono text-sm"
-                  step={budgetConfig.step}
-                  placeholder={t("priceToField")}
-                  value={profile.max_price_kzt ?? ""}
-                  onChange={(e) => updateProfile({ max_price_kzt: e.target.value ? Number(e.target.value) : null })}
-                />
-                <div className="flex flex-wrap gap-1.5">
-                  {budgetConfig.toPresets.map((v) => (
-                    <motion.button
-                      key={v}
-                      whileTap={{ scale: 0.93 }}
-                      className={`glass-chip text-xs font-mono ${profile.max_price_kzt === v ? "active" : ""}`}
-                      onClick={() => updateProfile({ max_price_kzt: v })}
-                    >
-                      {formatPreset(v)}
-                    </motion.button>
-                  ))}
-                </div>
-              </div>
-            </div>
-          </div>
-        </motion.div>
-
-        {/* Freshness (paid only) */}
-        {isPaid && (
-          <motion.div
-            initial={{ y: 20, opacity: 0 }}
-            animate={{ y: 0, opacity: 1 }}
-            transition={{ ...spring, delay: 0.4 }}
-            className="glass-panel p-5"
-          >
-            <div className="relative z-10 flex flex-col gap-3">
-              <label className="text-sm font-semibold text-[oklch(0.7_0.015_260)]">{t("freshnessField")}</label>
-              <p className="text-xs text-[oklch(0.45_0.01_260)]">{t("freshnessHint")}</p>
-              <div className="flex flex-wrap gap-2">
-                {PUBLISHED_RANGE_OPTIONS.map((opt) => (
+          <div className="flex gap-2">
+            <div className="flex-1 flex flex-col gap-1.5">
+              <input
+                type="number"
+                className="glass-input font-mono text-xs"
+                step={budgetConfig.step}
+                placeholder={t("priceFromField")}
+                value={profile.min_price_kzt ?? ""}
+                onChange={(e) => updateProfile({ min_price_kzt: e.target.value ? Number(e.target.value) : null })}
+              />
+              <div className="flex flex-wrap gap-1">
+                {budgetConfig.fromPresets.map((v) => (
                   <motion.button
-                    key={opt.value}
+                    key={v}
                     whileTap={{ scale: 0.93 }}
-                    onClick={() => updateProfile({ published_range: opt.value })}
-                    className={`glass-chip ${profile.published_range === opt.value ? "active" : ""}`}
+                    className={`glass-chip text-xs font-mono py-1.5 px-2 ${profile.min_price_kzt === v ? "active" : ""}`}
+                    onClick={() => updateProfile({ min_price_kzt: v })}
                   >
-                    {t(opt.labelKey)}
+                    {formatPreset(v)}
                   </motion.button>
                 ))}
               </div>
             </div>
-          </motion.div>
-        )}
+            <div className="flex-1 flex flex-col gap-1.5">
+              <input
+                type="number"
+                className="glass-input font-mono text-xs"
+                step={budgetConfig.step}
+                placeholder={t("priceToField")}
+                value={profile.max_price_kzt ?? ""}
+                onChange={(e) => updateProfile({ max_price_kzt: e.target.value ? Number(e.target.value) : null })}
+              />
+              <div className="flex flex-wrap gap-1">
+                {budgetConfig.toPresets.map((v) => (
+                  <motion.button
+                    key={v}
+                    whileTap={{ scale: 0.93 }}
+                    className={`glass-chip text-xs font-mono py-1.5 px-2 ${profile.max_price_kzt === v ? "active" : ""}`}
+                    onClick={() => updateProfile({ max_price_kzt: v })}
+                  >
+                    {formatPreset(v)}
+                  </motion.button>
+                ))}
+              </div>
+            </div>
+          </div>
+        </AccordionSection>
 
-        {/* Rooms */}
-        <motion.div
-          initial={{ y: 20, opacity: 0 }}
-          animate={{ y: 0, opacity: 1 }}
-          transition={{ ...spring, delay: 0.45 }}
-          className="glass-panel p-5"
-        >
-          <div className="relative z-10 flex flex-col gap-3">
-            <label className="text-sm font-semibold text-[oklch(0.7_0.015_260)]">{t("roomsField")}</label>
-            <div className="grid grid-cols-3 gap-2">
-              {roomOptions.map((opt) => (
+        {/* Freshness (paid only) */}
+        {isPaid && (
+          <AccordionSection
+            id="freshness"
+            title={t("freshnessField")}
+            summary={profile.published_range ? t(PUBLISHED_RANGE_OPTIONS.find(o => o.value === profile.published_range)?.labelKey || "publishedAny") : undefined}
+          >
+            <div className="flex flex-wrap gap-1.5">
+              {PUBLISHED_RANGE_OPTIONS.map((opt) => (
                 <motion.button
                   key={opt.value}
                   whileTap={{ scale: 0.93 }}
-                  whileHover={{ scale: 1.05, y: -2 }}
-                  onClick={() => handleRoomChange(opt.value)}
-                  className={`glass-chip justify-center py-3 font-semibold transition-all duration-300 ${
-                    currentRoomValue === opt.value
-                      ? "active bg-gradient-to-r from-cyan-500 to-cyan-400 text-gray-900 shadow-lg shadow-cyan-500/40"
-                      : "hover:bg-white/15 hover:border-cyan-400/50"
-                  }`}
-                  style={{
-                    background:
-                      currentRoomValue === opt.value
-                        ? "linear-gradient(135deg, #00d9ff 0%, #00b8d4 100%)"
-                        : undefined,
-                  }}
+                  onClick={() => updateProfile({ published_range: opt.value })}
+                  className={`glass-chip text-xs py-1.5 px-2 ${profile.published_range === opt.value ? "active" : ""}`}
                 >
                   {t(opt.labelKey)}
                 </motion.button>
               ))}
             </div>
+          </AccordionSection>
+        )}
+
+        {/* Rooms */}
+        <AccordionSection
+          id="rooms"
+          title={t("roomsField")}
+          summary={`${roomOptions.find(o => o.value === currentRoomValue)?.labelKey ? t(roomOptions.find(o => o.value === currentRoomValue)!.labelKey) : t("anyRooms")}`}
+        >
+          <div className="grid grid-cols-3 gap-2">
+            {roomOptions.map((opt) => (
+              <motion.button
+                key={opt.value}
+                whileTap={{ scale: 0.93 }}
+                whileHover={{ scale: 1.05, y: -2 }}
+                onClick={() => handleRoomChange(opt.value)}
+                className={`glass-chip justify-center py-2 font-semibold text-xs transition-all duration-300 ${
+                  currentRoomValue === opt.value
+                    ? "active bg-gradient-to-r from-cyan-500 to-cyan-400 text-gray-900 shadow-lg shadow-cyan-500/40"
+                    : "hover:bg-white/15 hover:border-cyan-400/50"
+                }`}
+                style={{
+                  background:
+                    currentRoomValue === opt.value
+                      ? "linear-gradient(135deg, #00d9ff 0%, #00b8d4 100%)"
+                      : undefined,
+                }}
+              >
+                {t(opt.labelKey)}
+              </motion.button>
+            ))}
           </div>
-        </motion.div>
+        </AccordionSection>
 
         {/* Scan button */}
         <motion.div
           initial={{ y: 20, opacity: 0 }}
           animate={{ y: 0, opacity: 1 }}
-          transition={{ ...spring, delay: 0.55 }}
+          transition={{ ...spring, delay: 0.35 }}
+          className="mt-auto pt-2"
         >
           <motion.button
             whileHover={{ scale: 1.02 }}
             whileTap={{ scale: 0.97 }}
             onClick={runScan}
             disabled={isScanning}
-            className="glass-btn glass-btn-primary w-full flex items-center justify-center gap-2 min-h-[60px] text-[17px] relative overflow-hidden"
+            className="glass-btn glass-btn-primary w-full flex items-center justify-center gap-2 min-h-[48px] text-sm relative overflow-hidden"
           >
             {/* Shimmer sweep */}
             <motion.div
@@ -353,12 +382,12 @@ export default function FilterPanel() {
             />
             {isScanning ? (
               <>
-                <Loader2 className="w-5 h-5 animate-spin relative z-10" />
+                <Loader2 className="w-4 h-4 animate-spin relative z-10" />
                 <span className="relative z-10">{t("scanning")}</span>
               </>
             ) : (
               <>
-                <Search className="w-5 h-5 relative z-10" />
+                <Search className="w-4 h-4 relative z-10" />
                 <span className="relative z-10">{t("scan")}</span>
               </>
             )}
