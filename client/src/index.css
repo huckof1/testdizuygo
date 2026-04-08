@@ -43,24 +43,16 @@
 }
 
 :root {
-  /* Основная палитра: бирюзовый + фиолетовый + розовый */
+  /* Бирюзовая палитра */
   --primary: #00d9ff;
   --primary-foreground: #0a0e14;
   --sidebar-primary: #00d9ff;
   --sidebar-primary-foreground: #0a0e14;
-  
-  /* Расширенная цветовая палитра */
-  --chart-1: #00d9ff;     /* Бирюзовый */
-  --chart-2: #a855f7;     /* Фиолетовый */
-  --chart-3: #ec4899;     /* Розовый */
-  --chart-4: #f59e0b;     /* Оранжевый */
-  --chart-5: #10b981;     /* Зелёный */
-  
-  /* Дополнительные цвета для акцентов */
-  --accent-purple: #a855f7;
-  --accent-pink: #ec4899;
-  --accent-orange: #f59e0b;
-  --accent-green: #10b981;
+  --chart-1: #00d9ff;
+  --chart-2: #00b8d4;
+  --chart-3: #0096b8;
+  --chart-4: #007a9c;
+  --chart-5: #005e80;
   
   --radius: 0.65rem;
   
@@ -75,13 +67,13 @@
   --popover-foreground: #ffffff;
   
   /* Вторичные цвета */
-  --secondary: #a855f7;
-  --secondary-foreground: #ffffff;
+  --secondary: #00d9ff;
+  --secondary-foreground: #0a0e14;
   
   --muted: #2a3142;
   --muted-foreground: #b0b8c8;
   
-  /* Акцент — динамичный */
+  /* Акцент — бирюзовый */
   --accent: #00d9ff;
   --accent-foreground: #0a0e14;
   
@@ -285,133 +277,5 @@
   
   .glow-text {
     @apply text-cyan-300 drop-shadow-lg drop-shadow-cyan-500/50;
-  }
-
-  /* Новые микроанимации */
-  @keyframes float {
-    0%, 100% { transform: translateY(0px); }
-    50% { transform: translateY(-8px); }
-  }
-  
-  @keyframes pulse-glow {
-    0%, 100% { box-shadow: 0 0 20px rgba(0, 217, 255, 0.3); }
-    50% { box-shadow: 0 0 40px rgba(0, 217, 255, 0.6); }
-  }
-  
-  @keyframes slide-in-up {
-    from { 
-      opacity: 0; 
-      transform: translateY(20px); 
-    }
-    to { 
-      opacity: 1; 
-      transform: translateY(0); 
-    }
-  }
-  
-  @keyframes slide-in-down {
-    from { 
-      opacity: 0; 
-      transform: translateY(-20px); 
-    }
-    to { 
-      opacity: 1; 
-      transform: translateY(0); 
-    }
-  }
-  
-  @keyframes fade-in {
-    from { opacity: 0; }
-    to { opacity: 1; }
-  }
-  
-  @keyframes gradient-shift {
-    0% { background-position: 0% 50%; }
-    50% { background-position: 100% 50%; }
-    100% { background-position: 0% 50%; }
-  }
-  
-  @keyframes color-pulse {
-    0%, 100% { color: #00d9ff; }
-    50% { color: #a855f7; }
-  }
-  
-  /* Утилиты для анимаций */
-  .animate-float {
-    animation: float 3s ease-in-out infinite;
-  }
-  
-  .animate-pulse-glow {
-    animation: pulse-glow 2s ease-in-out infinite;
-  }
-  
-  .animate-slide-in-up {
-    animation: slide-in-up 0.6s ease-out;
-  }
-  
-  .animate-slide-in-down {
-    animation: slide-in-down 0.6s ease-out;
-  }
-  
-  .animate-fade-in {
-    animation: fade-in 0.4s ease-out;
-  }
-  
-  .animate-gradient-shift {
-    animation: gradient-shift 6s ease infinite;
-    background-size: 200% 200%;
-  }
-  
-  .animate-color-pulse {
-    animation: color-pulse 2s ease-in-out infinite;
-  }
-  
-  /* Градиентные кнопки */
-  .btn-gradient-cyan {
-    @apply bg-gradient-to-r from-cyan-500 via-cyan-400 to-cyan-500;
-    @apply hover:from-cyan-400 hover:via-cyan-300 hover:to-cyan-400;
-    @apply transition-all duration-300 hover:shadow-lg hover:shadow-cyan-500/50;
-  }
-  
-  .btn-gradient-purple {
-    @apply bg-gradient-to-r from-purple-500 via-purple-400 to-purple-500;
-    @apply hover:from-purple-400 hover:via-purple-300 hover:to-purple-400;
-    @apply transition-all duration-300 hover:shadow-lg hover:shadow-purple-500/50;
-  }
-  
-  .btn-gradient-pink {
-    @apply bg-gradient-to-r from-pink-500 via-pink-400 to-pink-500;
-    @apply hover:from-pink-400 hover:via-pink-300 hover:to-pink-400;
-    @apply transition-all duration-300 hover:shadow-lg hover:shadow-pink-500/50;
-  }
-  
-  .btn-gradient-orange {
-    @apply bg-gradient-to-r from-orange-500 via-orange-400 to-orange-500;
-    @apply hover:from-orange-400 hover:via-orange-300 hover:to-orange-400;
-    @apply transition-all duration-300 hover:shadow-lg hover:shadow-orange-500/50;
-  }
-  
-  /* Интерактивные элементы */
-  .interactive-card {
-    @apply transition-all duration-300;
-    @apply hover:scale-105 hover:shadow-xl;
-  }
-  
-  .interactive-btn {
-    @apply transition-all duration-200;
-    @apply hover:scale-110 active:scale-95;
-  }
-  
-  /* Текстовые эффекты */
-  .text-gradient-cyan-purple {
-    @apply bg-gradient-to-r from-cyan-400 to-purple-500 bg-clip-text text-transparent;
-  }
-  
-  .text-gradient-purple-pink {
-    @apply bg-gradient-to-r from-purple-400 to-pink-500 bg-clip-text text-transparent;
-  }
-  
-  .text-gradient-cyan-pink {
-    @apply bg-gradient-to-r from-cyan-400 via-purple-400 to-pink-500 bg-clip-text text-transparent;
   }
 }

@@ -1,15 +1,14 @@
+import { motion, AnimatePresence } from "framer-motion";
 import { Search, Loader2, MapPin, ChevronDown } from "lucide-react";
 import { useApp } from "@/contexts/AppContext";
 import { useState, useMemo, useCallback, useEffect } from "react";
-import { motion, AnimatePresence } from "framer-motion";
 
 /*
- * FilterPanel — Accordion-style collapsible sections with vibrant colors
- * - Each section expands on click with smooth animations
+ * FilterPanel — Accordion-style collapsible sections
+ * - Each section expands on click
  * - Shows only entered data when collapsed
  * - Compact mobile-first design
  * - Local state for smooth input without lag
- * - Multiple color accents: cyan, purple, pink, orange, green
  */
 
 const RENTAL_TERM_OPTIONS = [
@@ -49,60 +48,33 @@ function formatPreset(value: number): string {
 
 const spring = { type: "spring" as const, stiffness: 250, damping: 25 };
 
-// Color palette for different sections
-const SECTION_COLORS = {
-  city: { primary: "#00d9ff", secondary: "rgba(0, 217, 255, 0.2)" },      // Cyan
-  rental: { primary: "#a855f7", secondary: "rgba(168, 85, 247, 0.2)" },   // Purple
-  price: { primary: "#ec4899", secondary: "rgba(236, 72, 153, 0.2)" },    // Pink
-  published: { primary: "#f59e0b", secondary: "rgba(245, 158, 11, 0.2)" }, // Orange
-  rooms: { primary: "#10b981", secondary: "rgba(16, 185, 129, 0.2)" },    // Green
-};
-
-const roomOptions = [
-  { min: 0, max: 1, label: "Студия" },
-  { min: 1, max: 1, label: "1 комната" },
-  { min: 2, max: 2, label: "2 комнаты" },
-  { min: 3, max: 3, label: "3 комнаты" },
-  { min: 4, max: 4, label: "4 комнаты" },
-  { min: 5, max: 100, label: "5+" },
-];
-
 export default function FilterPanel() {
-  const { profile, updateProfile, meta, t } = useApp();
-  const [expandedSection, setExpandedSection] = useState<string | null>(null);
+  const { t, meta, profile, updateProfile, runScan, isScanning, roomOptions } = useApp();
+  const [expandedSection, setExpandedSection] = useState<string | null>("city");
   
-  // Local state for smooth input
+  // Local state for smooth input without lag
   const [localCity, setLocalCity] = useState(profile?.city || "");
-  const [localRentalTerm, setLocalRentalTerm] = useState(profile?.rental_term || "long");
-  const [localPaymentPeriod, setLocalPaymentPeriod] = useState(profile?.payment_period || "monthly");
-  const [localMinPrice, setLocalMinPrice] = useState("");
-  const [localMaxPrice, setLocalMaxPrice] = useState("");
-  const [localPublishedRange, setLocalPublishedRange] = useState(profile?.published_range || "last_30_days");
+  const [localDistrict, setLocalDistrict] = useState(profile?.district || "");
+  const [localMinPrice, setLocalMinPrice] = useState(profile?.min_price_kzt?.toString() || "");
+  const [localMaxPrice, setLocalMaxPrice] = useState(profile?.max_price_kzt?.toString() || "");
   const [showCitySuggestions, setShowCitySuggestions] = useState(false);
 
-  // Sync local state with profile
-  useEffect(() => {
-    const timer = setTimeout(() => {
-      if (localCity !== profile?.city) updateProfile({ city: localCity });
-    }, 300);
-    return () => clearTimeout(timer);
-  }, [localCity, profile?.city, updateProfile]);
+  const isPaid = profile?.access_mode === "subscription";
 
+  // Sync local state with profile when profile changes
   useEffect(() => {
-    updateProfile({ rental_term: localRentalTerm });
-  }, [localRentalTerm, updateProfile]);
+    if (profile) {
+      setLocalCity(profile.city || "");
+      setLocalDistrict(profile.district || "");
+      setLocalMinPrice(profile.min_price_kzt?.toString() || "");
+      setLocalMaxPrice(profile.max_price_kzt?.toString() || "");
+    }
+  }, [profile?.city, profile?.district, profile?.min_price_kzt, profile?.max_price_kzt]);
 
-  useEffect(() => {
-    updateProfile({ payment_period: localPaymentPeriod });
-  }, [localPaymentPeriod, updateProfile]);
-
-  useEffect(() => {
-    // Price state is managed locally
-  }, []);
-
-  useEffect(() => {
-    updateProfile({ published_range: localPublishedRange });
-  }, [localPublishedRange, updateProfile]);
+  const paymentOptions = useMemo(() => {
+    if (profile?.rental_term === "short") return PAYMENT_PERIOD_OPTIONS.filter((o) => o.value !== "monthly");
+    return PAYMENT_PERIOD_OPTIONS.filter((o) => o.value === "monthly");
+  }, [profile?.rental_term]);
 
   const budgetConfig = useMemo(
     () => budgetConfigForPeriod(profile?.payment_period || "monthly"),
@@ -121,76 +93,80 @@ export default function FilterPanel() {
   const currentRoomValue = useMemo(() => {
     if (!profile) return "any";
     const match = roomOptions.find((o) => o.min === profile.min_rooms && o.max === profile.max_rooms);
-    return match ? `${match.min}-${match.max}` : "any";
-  }, [profile]);
+    return match?.value ?? "any";
+  }, [profile, roomOptions]);
 
-  const handleRoomSelect = useCallback(
-    (min: number, max: number) => {
-      updateProfile({ min_rooms: min, max_rooms: max });
-    },
-    [updateProfile],
-  );
+  const handleRoomChange = useCallback((value: string) => {
+    const opt = roomOptions.find((o) => o.value === value);
+    if (opt) updateProfile({ min_rooms: opt.min, max_rooms: opt.max });
+  }, [roomOptions, updateProfile]);
 
-  const AccordionSection = ({ 
-    title, 
-    section, 
-    color, 
-    children, 
-    summary 
-  }: { 
-    title: string; 
-    section: string; 
-    color: { primary: string; secondary: string };
-    children: React.ReactNode; 
-    summary?: string;
-  }) => {
-    const isExpanded = expandedSection === section;
+  const handleRentalTermChange = useCallback((value: string) => {
+    const updates: Record<string, unknown> = { rental_term: value };
+    updates.payment_period = value === "short" ? "daily" : "monthly";
+    updateProfile(updates as Partial<typeof profile & object>);
+  }, [updateProfile]);
+
+  const handleCityChange = (value: string) => {
+    setLocalCity(value);
+    setShowCitySuggestions(true);
+    updateProfile({ city: value });
+  };
+
+  const handleDistrictChange = (value: string) => {
+    setLocalDistrict(value);
+    updateProfile({ district: value });
+  };
+
+  const handleMinPriceChange = (value: string) => {
+    setLocalMinPrice(value);
+    updateProfile({ min_price_kzt: value ? Number(value) : null });
+  };
+
+  const handleMaxPriceChange = (value: string) => {
+    setLocalMaxPrice(value);
+    updateProfile({ max_price_kzt: value ? Number(value) : null });
+  };
+
+  if (!profile || !meta) return null;
+
+  const AccordionSection = ({ id, title, children, summary }: { id: string; title: string; children: React.ReactNode; summary?: string }) => {
+    const isExpanded = expandedSection === id;
     return (
       <motion.div
         initial={{ opacity: 0, y: 10 }}
         animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.3 }}
-        className="mb-3"
+        transition={{ ...spring, delay: 0.05 }}
+        className="glass-panel overflow-hidden"
       >
         <motion.button
-          onClick={() => setExpandedSection(isExpanded ? null : section)}
-          whileHover={{ scale: 1.02 }}
-          whileTap={{ scale: 0.98 }}
-          className="w-full p-3 rounded-xl glass-panel transition-all duration-300"
-          style={{
-            background: isExpanded ? color.secondary : "rgba(255, 255, 255, 0.08)",
-            borderColor: isExpanded ? color.primary : "rgba(255, 255, 255, 0.15)",
-          }}
+          onClick={() => setExpandedSection(isExpanded ? null : id)}
+          className="w-full p-3.5 flex items-center justify-between hover:bg-white/5 transition-colors"
         >
-          <div className="flex items-center justify-between">
-            <div className="text-left">
-              <p className="text-xs font-bold uppercase tracking-wider" style={{ color: color.primary }}>
-                {title}
-              </p>
-              {summary && !isExpanded && (
-                <p className="text-xs text-white/60 mt-1">{summary}</p>
-              )}
-            </div>
-            <motion.div
-              animate={{ rotate: isExpanded ? 180 : 0 }}
-              transition={{ duration: 0.3 }}
-            >
-              <ChevronDown size={18} style={{ color: color.primary }} />
-            </motion.div>
+          <div className="flex items-center gap-2 text-left">
+            <span className="text-sm font-semibold text-cyan-400">{title}</span>
+            {summary && !isExpanded && <span className="text-xs text-white/60">{summary}</span>}
           </div>
+          <motion.div
+            animate={{ rotate: isExpanded ? 180 : 0 }}
+            transition={{ duration: 0.2 }}
+          >
+            <ChevronDown className="w-4 h-4 text-cyan-400" />
+          </motion.div>
         </motion.button>
 
         <AnimatePresence>
           {isExpanded && (
             <motion.div
-              initial={{ opacity: 0, height: 0, y: -10 }}
-              animate={{ opacity: 1, height: "auto", y: 0 }}
-              exit={{ opacity: 0, height: 0, y: -10 }}
-              transition={{ duration: 0.3 }}
-              className="mt-2 p-4 rounded-xl glass-panel"
-              style={{ borderColor: color.primary + "40" }}
+              initial={{ height: 0, opacity: 0 }}
+              animate={{ height: "auto", opacity: 1 }}
+              exit={{ height: 0, opacity: 0 }}
+              transition={{ duration: 0.2 }}
+              className="overflow-hidden border-t border-white/10"
             >
-              {children}
+              <div className="p-3.5 flex flex-col gap-2.5">
+                {children}
+              </div>
             </motion.div>
           )}
         </AnimatePresence>
@@ -199,54 +175,43 @@ export default function FilterPanel() {
   };
 
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 20 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.5 }}
-      className="relative h-[100dvh] flex flex-col items-center justify-start px-4 py-6 z-10 pb-24"
+    <motion.section
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      transition={{ duration: 0.4 }}
+      className="relative pb-24 px-4 h-[100dvh] flex flex-col"
     >
       {/* Header */}
       <motion.div
-        initial={{ opacity: 0, y: -20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.4, delay: 0.1 }}
-        className="w-full max-w-[420px] mb-6 text-center"
+        initial={{ y: 20, opacity: 0 }}
+        animate={{ y: 0, opacity: 1 }}
+        transition={{ ...spring, delay: 0.1 }}
+        className="pt-4 pb-3 relative z-10"
       >
-        <h2 className="text-2xl font-black text-transparent bg-gradient-to-r from-cyan-400 via-purple-400 to-pink-500 bg-clip-text mb-2">
+        <p className="text-[10px] font-bold tracking-[0.15em] uppercase text-cyan-400/80">{t("filterKicker")}</p>
+        <h2 className="mt-1 text-[22px] font-extrabold tracking-[-0.03em] leading-tight text-cyan-400">
           {t("filterTitle")}
         </h2>
-        <p className="text-xs text-white/50">{t("filterSubtitle")}</p>
       </motion.div>
 
-      {/* Filter sections */}
-      <div className="w-full max-w-[420px] space-y-2 overflow-y-auto flex-1 pr-2">
-        {/* City Section */}
+      <div className="relative z-10 flex flex-col gap-2 flex-1 overflow-y-auto scrollbar-none">
+        {/* City */}
         <AccordionSection
-          title={t("filterCity")}
-          section="city"
-          color={SECTION_COLORS.city}
-          summary={localCity || "Выберите город"}
+          id="city"
+          title={t("cityField")}
+          summary={profile.city ? `${profile.city}${profile.district ? `, ${profile.district}` : ""}` : undefined}
         >
-          <div className="space-y-3">
+          <div className="flex flex-col gap-2">
             <div className="relative">
               <input
-                key="city-input"
                 type="text"
+                className="glass-input w-full text-sm"
+                placeholder={t("cityPlaceholder")}
                 value={localCity}
-                onChange={(e) => {
-                  setLocalCity(e.target.value);
-                  setShowCitySuggestions(true);
-                }}
+                onChange={(e) => handleCityChange(e.target.value)}
                 onFocus={() => setShowCitySuggestions(true)}
-                placeholder={t("filterCityPlaceholder")}
                 autoComplete="off"
-                className="glass-input w-full"
-                style={{
-                  borderColor: SECTION_COLORS.city.primary + "40",
-                  "--tw-ring-color": SECTION_COLORS.city.primary + "40",
-                } as React.CSSProperties}
               />
-              <MapPin size={16} className="absolute right-3 top-3.5" style={{ color: SECTION_COLORS.city.primary }} />
 
               <AnimatePresence>
                 {showCitySuggestions && citySuggestions.length > 0 && (
@@ -263,20 +228,11 @@ export default function FilterPanel() {
                         <motion.button
                           key={city.code}
                           whileTap={{ scale: 0.97 }}
-                          className="w-full text-left px-3 py-2 rounded-lg text-xs font-medium transition-all duration-200"
-                          style={{
-                            color: SECTION_COLORS.city.primary,
-                          }}
-                          onClick={() => {
-                            setLocalCity(label);
-                            updateProfile({ city: label });
-                            setShowCitySuggestions(false);
-                          }}
-                          onMouseEnter={(e) => {
-                            (e.currentTarget as HTMLElement).style.background = SECTION_COLORS.city.secondary;
-                          }}
-                          onMouseLeave={(e) => {
-                            (e.currentTarget as HTMLElement).style.background = "transparent";
+                          className="w-full text-left px-3 py-2 rounded-lg text-xs font-medium hover:bg-[oklch(1_0_0/6%)] transition-colors"
+                          onClick={() => { 
+                            setLocalCity(label); 
+                            updateProfile({ city: label }); 
+                            setShowCitySuggestions(false); 
                           }}
                         >
                           {label}
@@ -287,180 +243,201 @@ export default function FilterPanel() {
                 )}
               </AnimatePresence>
             </div>
+
+            <input
+              type="text"
+              className="glass-input w-full text-sm"
+              placeholder={t("districtPlaceholder")}
+              value={localDistrict}
+              onChange={(e) => handleDistrictChange(e.target.value)}
+              autoComplete="off"
+            />
           </div>
         </AccordionSection>
 
-        {/* Rental Term Section */}
+        {/* Rental term + Payment period */}
         <AccordionSection
-          title={t("filterRentalTerm")}
-          section="rental"
-          color={SECTION_COLORS.rental}
-          summary={localRentalTerm === "long" ? t("rentalLong") : t("rentalShort")}
+          id="rental"
+          title={t("rentalTermField")}
+          summary={`${t(profile.rental_term === "short" ? "rentalShort" : "rentalLong")} • ${t(profile.payment_period === "monthly" ? "paymentMonthly" : profile.payment_period === "daily" ? "paymentDaily" : "paymentHourly")}`}
         >
-          <div className="space-y-2">
-            {RENTAL_TERM_OPTIONS.map((opt) => (
-              <motion.button
-                key={opt.value}
-                whileHover={{ scale: 1.02 }}
-                whileTap={{ scale: 0.98 }}
-                onClick={() => setLocalRentalTerm(opt.value)}
-                className="w-full p-2.5 rounded-lg text-xs font-medium transition-all duration-200"
-                style={{
-                  background: localRentalTerm === opt.value ? SECTION_COLORS.rental.secondary : "rgba(255, 255, 255, 0.05)",
-                  color: localRentalTerm === opt.value ? SECTION_COLORS.rental.primary : "#ffffff",
-                  borderColor: localRentalTerm === opt.value ? SECTION_COLORS.rental.primary + "40" : "transparent",
-                  borderWidth: "1px",
-                }}
-              >
-                {t(opt.labelKey)}
-              </motion.button>
-            ))}
+          <div className="flex flex-col gap-2.5">
+            <div className="flex gap-2">
+              {RENTAL_TERM_OPTIONS.map((opt) => (
+                <motion.button
+                  key={opt.value}
+                  whileTap={{ scale: 0.93 }}
+                  whileHover={{ scale: 1.04 }}
+                  onClick={() => handleRentalTermChange(opt.value)}
+                  className={`glass-chip flex-1 justify-center py-2 font-semibold text-xs ${profile.rental_term === opt.value ? "active" : ""}`}
+                >
+                  {t(opt.labelKey)}
+                </motion.button>
+              ))}
+            </div>
+
+            <div className="flex gap-2">
+              {paymentOptions.map((opt) => (
+                <motion.button
+                  key={opt.value}
+                  whileTap={{ scale: 0.93 }}
+                  whileHover={{ scale: 1.04 }}
+                  onClick={() => updateProfile({ payment_period: opt.value })}
+                  className={`glass-chip flex-1 justify-center py-2 font-semibold text-xs ${profile.payment_period === opt.value ? "active" : ""}`}
+                >
+                  {t(opt.labelKey)}
+                </motion.button>
+              ))}
+            </div>
           </div>
         </AccordionSection>
 
-        {/* Payment Period Section */}
+        {/* Price range */}
         <AccordionSection
-          title={t("filterPaymentPeriod")}
-          section="payment"
-          color={SECTION_COLORS.price}
-          summary={t(`paymentPeriod${localPaymentPeriod.charAt(0).toUpperCase() + localPaymentPeriod.slice(1)}`)}
+          id="price"
+          title={t("priceFromField")}
+          summary={`${localMinPrice ? formatPreset(Number(localMinPrice)) : "—"} — ${localMaxPrice ? formatPreset(Number(localMaxPrice)) : "—"}`}
         >
-          <div className="space-y-2">
-            {PAYMENT_PERIOD_OPTIONS.map((opt) => (
-              <motion.button
-                key={opt.value}
-                whileHover={{ scale: 1.02 }}
-                whileTap={{ scale: 0.98 }}
-                onClick={() => setLocalPaymentPeriod(opt.value)}
-                className="w-full p-2.5 rounded-lg text-xs font-medium transition-all duration-200"
-                style={{
-                  background: localPaymentPeriod === opt.value ? SECTION_COLORS.price.secondary : "rgba(255, 255, 255, 0.05)",
-                  color: localPaymentPeriod === opt.value ? SECTION_COLORS.price.primary : "#ffffff",
-                  borderColor: localPaymentPeriod === opt.value ? SECTION_COLORS.price.primary + "40" : "transparent",
-                  borderWidth: "1px",
-                }}
-              >
-                {t(opt.labelKey)}
-              </motion.button>
-            ))}
-          </div>
-        </AccordionSection>
-
-        {/* Price Range Section */}
-        <AccordionSection
-          title={t("filterPrice")}
-          section="price"
-          color={SECTION_COLORS.price}
-          summary={`${formatPreset(parseInt(localMinPrice) || 0)} - ${formatPreset(parseInt(localMaxPrice) || 0)}`}
-        >
-          <div className="space-y-3">
-            <div>
-              <label className="text-xs text-white/60 mb-2 block">{t("filterPriceFrom")}</label>
+          <div className="flex gap-2">
+            <div className="flex-1 flex flex-col gap-1.5">
               <input
-                key="price-from"
                 type="number"
+                className="glass-input font-mono text-xs"
+                step={budgetConfig.step}
+                placeholder={t("priceFromField")}
                 value={localMinPrice}
-                onChange={(e) => setLocalMinPrice(e.target.value)}
-                placeholder="0"
+                onChange={(e) => handleMinPriceChange(e.target.value)}
                 autoComplete="off"
-                className="glass-input w-full text-xs"
-                style={{
-                  borderColor: SECTION_COLORS.price.primary + "40",
-                } as React.CSSProperties}
               />
+              <div className="flex flex-wrap gap-1">
+                {budgetConfig.fromPresets.map((v) => (
+                  <motion.button
+                    key={v}
+                    whileTap={{ scale: 0.93 }}
+                    className={`glass-chip text-xs font-mono py-1.5 px-2 ${profile.min_price_kzt === v ? "active" : ""}`}
+                    onClick={() => { setLocalMinPrice(v.toString()); updateProfile({ min_price_kzt: v }); }}
+                  >
+                    {formatPreset(v)}
+                  </motion.button>
+                ))}
+              </div>
             </div>
-            <div>
-              <label className="text-xs text-white/60 mb-2 block">{t("filterPriceTo")}</label>
+            <div className="flex-1 flex flex-col gap-1.5">
               <input
-                key="price-to"
                 type="number"
+                className="glass-input font-mono text-xs"
+                step={budgetConfig.step}
+                placeholder={t("priceToField")}
                 value={localMaxPrice}
-                onChange={(e) => setLocalMaxPrice(e.target.value)}
-                placeholder="0"
+                onChange={(e) => handleMaxPriceChange(e.target.value)}
                 autoComplete="off"
-                className="glass-input w-full text-xs"
-                style={{
-                  borderColor: SECTION_COLORS.price.primary + "40",
-                } as React.CSSProperties}
               />
+              <div className="flex flex-wrap gap-1">
+                {budgetConfig.toPresets.map((v) => (
+                  <motion.button
+                    key={v}
+                    whileTap={{ scale: 0.93 }}
+                    className={`glass-chip text-xs font-mono py-1.5 px-2 ${profile.max_price_kzt === v ? "active" : ""}`}
+                    onClick={() => { setLocalMaxPrice(v.toString()); updateProfile({ max_price_kzt: v }); }}
+                  >
+                    {formatPreset(v)}
+                  </motion.button>
+                ))}
+              </div>
             </div>
           </div>
         </AccordionSection>
 
-        {/* Published Range Section (Premium) */}
-        {/* Premium feature: Published Range */}
-        <AccordionSection
-          title={t("filterPublishedRange")}
-          section="published"
-          color={SECTION_COLORS.published}
-          summary={t(PUBLISHED_RANGE_OPTIONS.find((o) => o.value === localPublishedRange)?.labelKey || "publishedLast30Days")}
-        >
-            <div className="space-y-2">
+        {/* Freshness (paid only) */}
+        {isPaid && (
+          <AccordionSection
+            id="freshness"
+            title={t("freshnessField")}
+            summary={profile.published_range ? t(PUBLISHED_RANGE_OPTIONS.find(o => o.value === profile.published_range)?.labelKey || "publishedAny") : undefined}
+          >
+            <div className="flex flex-wrap gap-1.5">
               {PUBLISHED_RANGE_OPTIONS.map((opt) => (
                 <motion.button
                   key={opt.value}
-                  whileHover={{ scale: 1.02 }}
-                  whileTap={{ scale: 0.98 }}
-                  onClick={() => setLocalPublishedRange(opt.value)}
-                  className="w-full p-2.5 rounded-lg text-xs font-medium transition-all duration-200"
-                  style={{
-                    background: localPublishedRange === opt.value ? SECTION_COLORS.published.secondary : "rgba(255, 255, 255, 0.05)",
-                    color: localPublishedRange === opt.value ? SECTION_COLORS.published.primary : "#ffffff",
-                    borderColor: localPublishedRange === opt.value ? SECTION_COLORS.published.primary + "40" : "transparent",
-                    borderWidth: "1px",
-                  }}
+                  whileTap={{ scale: 0.93 }}
+                  onClick={() => updateProfile({ published_range: opt.value })}
+                  className={`glass-chip text-xs py-1.5 px-2 ${profile.published_range === opt.value ? "active" : ""}`}
                 >
                   {t(opt.labelKey)}
                 </motion.button>
               ))}
             </div>
           </AccordionSection>
+        )}
 
-        {/* Rooms Section */}
+        {/* Rooms */}
         <AccordionSection
-          title={t("filterRooms")}
-          section="rooms"
-          color={SECTION_COLORS.rooms}
-          summary={`${profile?.min_rooms || 0} - ${profile?.max_rooms || "∞"}`}
+          id="rooms"
+          title={t("roomsField")}
+          summary={`${roomOptions.find(o => o.value === currentRoomValue)?.labelKey ? t(roomOptions.find(o => o.value === currentRoomValue)!.labelKey) : t("anyRooms")}`}
         >
           <div className="grid grid-cols-3 gap-2">
             {roomOptions.map((opt) => (
               <motion.button
-                key={`${opt.min}-${opt.max}`}
-                whileHover={{ scale: 1.05 }}
-                whileTap={{ scale: 0.95 }}
-                onClick={() => handleRoomSelect(opt.min, opt.max)}
-                className="p-2 rounded-lg text-xs font-bold transition-all duration-200"
+                key={opt.value}
+                whileTap={{ scale: 0.93 }}
+                whileHover={{ scale: 1.05, y: -2 }}
+                onClick={() => handleRoomChange(opt.value)}
+                className={`glass-chip justify-center py-2 font-semibold text-xs transition-all duration-300 ${
+                  currentRoomValue === opt.value
+                    ? "active bg-gradient-to-r from-cyan-500 to-cyan-400 text-gray-900 shadow-lg shadow-cyan-500/40"
+                    : "hover:bg-white/15 hover:border-cyan-400/50"
+                }`}
                 style={{
-                  background: currentRoomValue === `${opt.min}-${opt.max}` ? SECTION_COLORS.rooms.secondary : "rgba(255, 255, 255, 0.05)",
-                  color: currentRoomValue === `${opt.min}-${opt.max}` ? SECTION_COLORS.rooms.primary : "#ffffff",
-                  borderColor: currentRoomValue === `${opt.min}-${opt.max}` ? SECTION_COLORS.rooms.primary + "40" : "transparent",
-                  borderWidth: "1px",
+                  background:
+                    currentRoomValue === opt.value
+                      ? "linear-gradient(135deg, #00d9ff 0%, #00b8d4 100%)"
+                      : undefined,
                 }}
               >
-                {opt.label}
+                {t(opt.labelKey)}
               </motion.button>
             ))}
           </div>
         </AccordionSection>
-      </div>
 
-      {/* Search Button */}
-      <motion.button
-        whileHover={{ scale: 1.05 }}
-        whileTap={{ scale: 0.95 }}
-        className="fixed bottom-20 left-4 right-4 max-w-[388px] mx-auto p-3 rounded-xl font-bold text-sm transition-all duration-300"
-        style={{
-          background: "linear-gradient(135deg, #00d9ff 0%, #a855f7 100%)",
-          color: "#0a0e14",
-          boxShadow: "0 0 30px rgba(0, 217, 255, 0.4), 0 0 60px rgba(168, 85, 247, 0.2)",
-        }}
-      >
-        <div className="flex items-center justify-center gap-2">
-          <Search size={16} />
-          {t("filterSearch")}
-        </div>
-      </motion.button>
-    </motion.div>
+        {/* Scan button */}
+        <motion.div
+          initial={{ y: 20, opacity: 0 }}
+          animate={{ y: 0, opacity: 1 }}
+          transition={{ ...spring, delay: 0.35 }}
+          className="mt-auto pt-2"
+        >
+          <motion.button
+            whileHover={{ scale: 1.02 }}
+            whileTap={{ scale: 0.97 }}
+            onClick={runScan}
+            disabled={isScanning}
+            className="glass-btn glass-btn-primary w-full flex items-center justify-center gap-2 min-h-[48px] text-sm relative overflow-hidden"
+          >
+            {/* Shimmer sweep */}
+            <motion.div
+              className="absolute inset-0 pointer-events-none"
+              style={{
+                background: "linear-gradient(105deg, transparent 40%, rgba(255,255,255,0.2) 50%, transparent 60%)",
+              }}
+              animate={{ x: ["-100%", "200%"] }}
+              transition={{ duration: 2.5, repeat: Infinity, repeatDelay: 3, ease: "easeInOut" }}
+            />
+            {isScanning ? (
+              <>
+                <Loader2 className="w-4 h-4 animate-spin relative z-10" />
+                <span className="relative z-10">{t("scanning")}</span>
+              </>
+            ) : (
+              <>
+                <Search className="w-4 h-4 relative z-10" />
+                <span className="relative z-10">{t("scan")}</span>
+              </>
+            )}
+          </motion.button>
+        </motion.div>
+      </div>
+    </motion.section>
   );
 }
