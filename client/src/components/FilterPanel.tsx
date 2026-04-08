@@ -220,7 +220,7 @@ export default function FilterPanel() {
                     animate={{ opacity: 1, y: 0, scale: 1 }}
                     exit={{ opacity: 0, y: -8, scale: 0.98 }}
                     transition={spring}
-                    className="absolute top-full left-0 right-0 mt-1 z-30 glass-panel p-1.5 max-h-[calc(100vh-200px)] overflow-y-auto scrollbar-none"
+                    className="absolute top-full left-0 right-0 mt-2 z-50 glass-panel p-2 max-h-[280px] overflow-y-auto scrollbar-thin scrollbar-thumb-cyan-400/30 scrollbar-track-transparent rounded-lg border border-cyan-400/10"
                   >
                     {citySuggestions.map((city) => {
                       const label = city.labels.ru || city.labels.en || city.code;
@@ -228,7 +228,7 @@ export default function FilterPanel() {
                         <motion.button
                           key={city.code}
                           whileTap={{ scale: 0.97 }}
-                          className="w-full text-left px-3 py-2 rounded-lg text-xs font-medium hover:bg-[oklch(1_0_0/6%)] transition-colors"
+                          className="w-full text-left px-3 py-2.5 rounded-lg text-sm font-medium text-cyan-100 hover:bg-cyan-400/10 transition-colors duration-200"
                           onClick={() => { 
                             setLocalCity(label); 
                             updateProfile({ city: label }); 
