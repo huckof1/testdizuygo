@@ -1,4 +1,5 @@
 import { AnimatePresence, motion } from "framer-motion";
+import { useEffect } from "react";
 import { useApp } from "@/contexts/AppContext";
 import WavingFlagBackground from "@/components/WavingFlagBackground";
 import IntroScreen from "@/components/IntroScreen";
@@ -42,8 +43,13 @@ const spring = { type: "spring" as const, stiffness: 100, damping: 22, mass: 1.2
 export default function Home() {
   const { activeSection, profile } = useApp();
 
+  // Scroll to top when section changes
+  useEffect(() => {
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }, [activeSection]);
+
   return (
-    <div className="min-h-[100dvh] relative overflow-hidden bg-black">
+      <div className="min-h-[100dvh] relative bg-black">
       {/* Waving flag background — smooth turquoise waves */}
       <WavingFlagBackground />
 
