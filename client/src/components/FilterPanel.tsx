@@ -202,7 +202,7 @@ export default function FilterPanel() {
           summary={profile.city ? `${profile.city}${profile.district ? `, ${profile.district}` : ""}` : undefined}
         >
           <div className="flex flex-col gap-2">
-            <div className="relative z-20">
+            <div className="relative">
               <input
                 type="text"
                 className="glass-input w-full text-sm"
@@ -212,40 +212,37 @@ export default function FilterPanel() {
                 onFocus={() => setShowCitySuggestions(true)}
                 autoComplete="off"
               />
-            </div>
 
-            <AnimatePresence>
-              {showCitySuggestions && citySuggestions.length > 0 && (
-                <motion.div
-                  initial={{ opacity: 0, y: -8, scale: 0.98 }}
-                  animate={{ opacity: 1, y: 0, scale: 1 }}
-                  exit={{ opacity: 0, y: -8, scale: 0.98 }}
-                  transition={spring}
-                  className="fixed left-4 right-4 z-50 glass-panel p-1.5 max-h-[60vh] overflow-y-auto scrollbar-none rounded-lg"
-                  style={{
-                    bottom: '120px',
-                  }}
-                >
-                  {citySuggestions.map((city) => {
-                    const label = city.labels.ru || city.labels.en || city.code;
-                    return (
-                      <motion.button
-                        key={city.code}
-                        whileTap={{ scale: 0.97 }}
-                        className="w-full text-left px-3 py-2 rounded-lg text-xs font-medium hover:bg-[oklch(1_0_0/6%)] transition-colors"
-                        onClick={() => { 
-                          setLocalCity(label); 
-                          updateProfile({ city: label }); 
-                          setShowCitySuggestions(false); 
-                        }}
-                      >
-                        {label}
-                      </motion.button>
-                    );
-                  })}
-                </motion.div>
-              )}
-            </AnimatePresence>
+              <AnimatePresence>
+                {showCitySuggestions && citySuggestions.length > 0 && (
+                  <motion.div
+                    initial={{ opacity: 0, y: -8, scale: 0.98 }}
+                    animate={{ opacity: 1, y: 0, scale: 1 }}
+                    exit={{ opacity: 0, y: -8, scale: 0.98 }}
+                    transition={spring}
+                    className="absolute top-full left-0 right-0 mt-1 z-30 glass-panel p-1.5 max-h-[calc(100vh-200px)] overflow-y-auto scrollbar-none"
+                  >
+                    {citySuggestions.map((city) => {
+                      const label = city.labels.ru || city.labels.en || city.code;
+                      return (
+                        <motion.button
+                          key={city.code}
+                          whileTap={{ scale: 0.97 }}
+                          className="w-full text-left px-3 py-2 rounded-lg text-xs font-medium hover:bg-[oklch(1_0_0/6%)] transition-colors"
+                          onClick={() => { 
+                            setLocalCity(label); 
+                            updateProfile({ city: label }); 
+                            setShowCitySuggestions(false); 
+                          }}
+                        >
+                          {label}
+                        </motion.button>
+                      );
+                    })}
+                  </motion.div>
+                )}
+              </AnimatePresence>
+            </div>
 
             <input
               type="text"
