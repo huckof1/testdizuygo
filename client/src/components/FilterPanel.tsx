@@ -49,8 +49,6 @@ const spring = { type: "spring" as const, stiffness: 250, damping: 25 };
 
 export default function FilterPanel() {
   const { t, meta, profile, updateProfile, runScan, isScanning, roomOptions } = useApp();
-  const [cityQuery, setCityQuery] = useState(profile?.city || "");
-  const [showCitySuggestions, setShowCitySuggestions] = useState(false);
   const [expandedSection, setExpandedSection] = useState<string | null>("city");
 
   const isPaid = profile?.access_mode === "subscription";
@@ -65,14 +63,7 @@ export default function FilterPanel() {
     [profile?.payment_period],
   );
 
-  const citySuggestions = useMemo(() => {
-    if (!meta) return [];
-    const q = cityQuery.trim().toLowerCase();
-    if (!q) return meta.popular_cities || meta.cities.slice(0, 8);
-    return meta.cities.filter((c) =>
-      [c.code, c.labels.ru, c.labels.kk, c.labels.en].join(" ").toLowerCase().includes(q),
-    ).slice(0, 8);
-  }, [meta, cityQuery]);
+
 
   const currentRoomValue = useMemo(() => {
     if (!profile) return "any";
@@ -170,37 +161,9 @@ export default function FilterPanel() {
                 type="text"
                 className="glass-input w-full text-sm"
                 placeholder={t("cityPlaceholder")}
-                value={cityQuery}
-                onChange={(e) => { setCityQuery(e.target.value); setShowCitySuggestions(true); }}
-                onFocus={() => setShowCitySuggestions(true)}
+                value={profile.city || ""}
+                onChange={(e) => updateProfile({ city: e.target.value })}
               />
-              <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-[oklch(0.4_0.01_260)]" />
-
-              <AnimatePresence>
-                {showCitySuggestions && citySuggestions.length > 0 && (
-                  <motion.div
-                    initial={{ opacity: 0, y: -8, scale: 0.98 }}
-                    animate={{ opacity: 1, y: 0, scale: 1 }}
-                    exit={{ opacity: 0, y: -8, scale: 0.98 }}
-                    transition={spring}
-                    className="absolute top-full left-0 right-0 mt-1 z-30 glass-panel p-1.5 max-h-[180px] overflow-y-auto scrollbar-none"
-                  >
-                    {citySuggestions.map((city) => {
-                      const label = city.labels.ru || city.labels.en || city.code;
-                      return (
-                        <motion.button
-                          key={city.code}
-                          whileTap={{ scale: 0.97 }}
-                          className="w-full text-left px-3 py-2 rounded-lg text-xs font-medium hover:bg-[oklch(1_0_0/6%)] transition-colors"
-                          onClick={() => { setCityQuery(label); updateProfile({ city: label }); setShowCitySuggestions(false); }}
-                        >
-                          {label}
-                        </motion.button>
-                      );
-                    })}
-                  </motion.div>
-                )}
-              </AnimatePresence>
             </div>
 
             <input
@@ -210,6 +173,7 @@ export default function FilterPanel() {
               value={profile.district || ""}
               onChange={(e) => updateProfile({ district: e.target.value })}
             />
+
           </div>
         </AccordionSection>
 
