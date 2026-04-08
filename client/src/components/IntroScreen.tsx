@@ -1,15 +1,15 @@
 import { motion } from "framer-motion";
-import { Sparkles, ArrowRight, Globe } from "lucide-react";
+import { Sparkles, ArrowRight, Globe, Zap } from "lucide-react";
 import { useApp } from "@/contexts/AppContext";
 import type { Language } from "@/lib/i18n";
 
 /*
- * IntroScreen — Premium Liquid Glass welcome
- * - Shimmer effect on primary CTA button
- * - Pulsing glow behind logo (CYAN, not yellow)
- * - Staggered spring entrance animations
- * - Glass chips for language selection
- * - NO YELLOW COLORS - only cyan/turquoise
+ * IntroScreen — Modern Creative Design
+ * - Bold typography with Space Grotesk headings
+ * - Gradient text with dynamic animations
+ * - Asymmetric layout with floating elements
+ * - Modern glassmorphism with depth
+ * - Turquoise accent color throughout
  */
 
 const LANG_OPTIONS: { value: Language; label: string }[] = [
@@ -22,17 +22,29 @@ const stagger = {
   hidden: { opacity: 0 },
   show: {
     opacity: 1,
-    transition: { staggerChildren: 0.12, delayChildren: 0.3 },
+    transition: { staggerChildren: 0.1, delayChildren: 0.2 },
   },
 };
 
 const fadeUp = {
-  hidden: { opacity: 0, y: 20, filter: "blur(4px)" },
-  show: { opacity: 1, y: 0, filter: "blur(0px)", transition: { type: "spring" as const, stiffness: 100, damping: 18 } },
+  hidden: { opacity: 0, y: 30, filter: "blur(8px)" },
+  show: { opacity: 1, y: 0, filter: "blur(0px)", transition: { type: "spring" as const, stiffness: 120, damping: 20 } },
+};
+
+const slideInLeft = {
+  hidden: { opacity: 0, x: -50 },
+  show: { opacity: 1, x: 0, transition: { type: "spring" as const, stiffness: 100, damping: 18 } },
+};
+
+const float = {
+  animate: {
+    y: [0, -20, 0],
+    transition: { duration: 6, repeat: Infinity, ease: "easeInOut" as const },
+  },
 };
 
 export default function IntroScreen() {
-  const { t, lang, setLang, chooseIntroMode, badge } = useApp();
+  const { t, lang, setLang, chooseIntroMode } = useApp();
 
   return (
     <motion.section
@@ -40,97 +52,102 @@ export default function IntroScreen() {
       animate={{ opacity: 1 }}
       exit={{ opacity: 0, scale: 0.95 }}
       transition={{ duration: 0.6 }}
-      className="relative min-h-[100dvh] flex flex-col items-center justify-center px-5 py-12 z-10"
+      className="relative min-h-[100dvh] flex flex-col items-center justify-center px-5 py-12 z-10 overflow-hidden"
     >
-      {/* Main glass card — PLUMP (bg-white/20 instead of /10) */}
+      {/* Floating accent elements */}
       <motion.div
-        initial={{ y: 60, opacity: 0, scale: 0.88, filter: "blur(10px)" }}
+        variants={float}
+        animate="animate"
+        className="absolute top-20 right-10 w-32 h-32 rounded-full"
+        style={{
+          background: "radial-gradient(ellipse at 30% 30%, rgba(0,217,255,0.15), transparent 70%)",
+          filter: "blur(40px)",
+        }}
+      />
+      <motion.div
+        variants={float}
+        animate="animate"
+        transition={{ duration: 8, delay: 1 }}
+        className="absolute bottom-32 left-5 w-40 h-40 rounded-full"
+        style={{
+          background: "radial-gradient(ellipse at 50% 50%, rgba(0,217,255,0.1), transparent 60%)",
+          filter: "blur(50px)",
+        }}
+      />
+
+      {/* Main card with asymmetric design */}
+      <motion.div
+        initial={{ y: 80, opacity: 0, scale: 0.85, filter: "blur(12px)" }}
         animate={{ y: 0, opacity: 1, scale: 1, filter: "blur(0px)" }}
-        transition={{ type: "spring", stiffness: 70, damping: 18, delay: 0.15 }}
-        className="glass-panel w-full max-w-[400px] p-8 relative bg-white/20 backdrop-blur-3xl"
+        transition={{ type: "spring", stiffness: 60, damping: 20, delay: 0.1 }}
+        className="glass-panel w-full max-w-[440px] p-10 relative bg-white/15 backdrop-blur-3xl border border-white/20"
       >
-        {/* Ambient glow behind card — CYAN, not yellow */}
-        <div
-          className="absolute -inset-8 rounded-[3rem] pointer-events-none"
-          style={{
-            background: "radial-gradient(ellipse at 50% 30%, rgba(0,217,255,0.12), transparent 70%)",
-            filter: "blur(30px)",
-          }}
-        />
+        {/* Decorative corner accent */}
+        <div className="absolute -top-1 -right-1 w-20 h-20 rounded-full border border-cyan-400/30" />
+        <div className="absolute -bottom-2 -left-2 w-16 h-16 rounded-full border border-cyan-400/20" />
 
         <motion.div
           variants={stagger}
           initial="hidden"
           animate="show"
-          className="relative z-10 flex flex-col gap-6"
+          className="relative z-10 flex flex-col gap-8"
         >
-          {/* Eyebrow — CYAN, not yellow */}
-          <motion.div variants={fadeUp} className="flex items-center gap-2">
+          {/* Eyebrow with icon */}
+          <motion.div variants={fadeUp} className="flex items-center gap-2.5">
             <motion.div
-              animate={{ rotate: [0, 15, -15, 0], scale: [1, 1.2, 1, 1.1, 1] }}
-              transition={{ duration: 4, repeat: Infinity, ease: "easeInOut" }}
+              animate={{ rotate: [0, 20, -20, 0], scale: [1, 1.3, 1.1, 1] }}
+              transition={{ duration: 5, repeat: Infinity, ease: "easeInOut" }}
             >
-              <Sparkles className="w-4 h-4 text-cyan-400" />
+              <Zap className="w-5 h-5 text-cyan-400" />
             </motion.div>
-            <span className="text-[11px] font-bold tracking-[0.2em] uppercase text-cyan-400/90">
+            <span className="text-[12px] font-bold tracking-[0.25em] uppercase text-cyan-400/95 font-['Space_Grotesk']">
               {t("introEyebrow")}
             </span>
           </motion.div>
 
-          {/* Brand name with animated gradient — CYAN gradient, not yellow */}
-          <motion.div variants={fadeUp} className="relative">
-            {/* Pulsing glow behind text — CYAN, not yellow */}
-            <motion.div
-              className="absolute -inset-4 pointer-events-none"
-              animate={{
-                opacity: [0.3, 0.6, 0.3],
-                scale: [0.95, 1.05, 0.95],
-              }}
-              transition={{ duration: 3, repeat: Infinity, ease: "easeInOut" }}
-              style={{
-                background: "radial-gradient(ellipse at 30% 50%, rgba(0,217,255,0.2), transparent 60%)",
-                filter: "blur(20px)",
-              }}
-            />
+          {/* Brand name — bold and modern */}
+          <motion.div variants={slideInLeft} className="relative">
             <h1
-              className="text-[52px] font-extrabold leading-none tracking-[-0.04em] relative"
+              className="text-[64px] font-black leading-none tracking-[-0.03em] relative font-['Space_Grotesk']"
               style={{
-                background: "linear-gradient(135deg, #f8fafc 0%, #e2e8f0 25%, #00d9ff 65%, #00bcd4 100%)",
+                background: "linear-gradient(135deg, #ffffff 0%, #e0f2fe 30%, #00d9ff 70%, #00b8d4 100%)",
                 WebkitBackgroundClip: "text",
                 WebkitTextFillColor: "transparent",
                 backgroundClip: "text",
-                filter: "drop-shadow(0 0 25px rgba(0,217,255,0.25))",
+                filter: "drop-shadow(0 0 30px rgba(0,217,255,0.2))",
               }}
             >
               {t("brandTitle")}
             </h1>
           </motion.div>
 
-          {/* Subtitle */}
+          {/* Subtitle — refined */}
           <motion.p
             variants={fadeUp}
-            className="text-[14px] leading-[1.7] font-medium text-white/85"
+            className="text-[15px] leading-[1.8] font-medium text-white/80 max-w-sm"
           >
             {t("introText")}
           </motion.p>
 
-          {/* Language switcher — glass chips */}
-          <motion.div variants={fadeUp}>
-            <div className="flex items-center gap-2 mb-2.5">
-              <Globe className="w-3.5 h-3.5 text-cyan-400/70" />
-              <span className="text-[11px] font-semibold uppercase tracking-wider text-cyan-400/70">
+          {/* Language switcher — modern style */}
+          <motion.div variants={fadeUp} className="pt-2">
+            <div className="flex items-center gap-2.5 mb-3">
+              <Globe className="w-4 h-4 text-cyan-400/80" />
+              <span className="text-[12px] font-bold uppercase tracking-wider text-cyan-400/80 font-['Space_Grotesk']">
                 {t("introLanguage")}
               </span>
             </div>
-            <div className="flex gap-2">
+            <div className="flex gap-2.5">
               {LANG_OPTIONS.map((opt) => (
                 <motion.button
                   key={opt.value}
-                  whileHover={{ scale: 1.06, y: -1 }}
-                  whileTap={{ scale: 0.93 }}
+                  whileHover={{ scale: 1.08, y: -2 }}
+                  whileTap={{ scale: 0.92 }}
                   onClick={() => setLang(opt.value)}
-                  className={`glass-chip flex-1 justify-center text-sm font-bold py-2.5 ${
-                    lang === opt.value ? "active" : ""
+                  className={`flex-1 px-4 py-3 rounded-xl font-bold text-sm transition-all duration-300 ${
+                    lang === opt.value
+                      ? "bg-gradient-to-r from-cyan-500 to-cyan-400 text-gray-900 shadow-lg shadow-cyan-500/40 border border-cyan-400"
+                      : "bg-white/10 text-white/70 border border-white/20 hover:bg-white/15 hover:text-white/90"
                   }`}
                 >
                   {opt.label}
@@ -139,49 +156,58 @@ export default function IntroScreen() {
             </div>
           </motion.div>
 
-          {/* CTA buttons — liquid glass with shimmer */}
-          <motion.div variants={fadeUp} className="flex flex-col gap-3 mt-1">
-            {/* Primary — CYAN glow + shimmer */}
+          {/* CTA buttons — modern and bold */}
+          <motion.div variants={fadeUp} className="flex flex-col gap-3.5 pt-2">
+            {/* Primary button */}
             <motion.button
-              whileHover={{ scale: 1.02, y: -2 }}
-              whileTap={{ scale: 0.96 }}
+              whileHover={{ scale: 1.03, y: -3 }}
+              whileTap={{ scale: 0.95 }}
               onClick={() => chooseIntroMode("subscription")}
-              className="glass-btn glass-btn-primary w-full flex items-center justify-center gap-2 py-4 text-[15px] relative overflow-hidden bg-cyan-500/90 hover:bg-cyan-400"
+              className="relative w-full py-4 px-6 rounded-xl font-bold text-[15px] text-white overflow-hidden group"
+              style={{
+                background: "linear-gradient(135deg, #00d9ff 0%, #00b8d4 100%)",
+                boxShadow: "0 0 30px rgba(0,217,255,0.4), inset 0 1px 0 rgba(255,255,255,0.3)",
+              }}
             >
-              {/* Shimmer sweep */}
+              <span className="relative z-10 flex items-center justify-center gap-2">
+                {t("pay")}
+                <ArrowRight className="w-5 h-5" />
+              </span>
+              {/* Shimmer effect */}
               <motion.div
                 className="absolute inset-0 pointer-events-none"
                 style={{
-                  background: "linear-gradient(105deg, transparent 40%, rgba(255,255,255,0.25) 50%, transparent 60%)",
+                  background: "linear-gradient(105deg, transparent 30%, rgba(255,255,255,0.3) 50%, transparent 70%)",
                 }}
                 animate={{ x: ["-100%", "200%"] }}
-                transition={{ duration: 2.5, repeat: Infinity, repeatDelay: 3, ease: "easeInOut" }}
+                transition={{ duration: 3, repeat: Infinity, repeatDelay: 4, ease: "easeInOut" as const }}
               />
-              <span className="font-bold relative z-10 text-white">{t("pay")}</span>
-              <ArrowRight className="w-4.5 h-4.5 relative z-10 text-white" />
             </motion.button>
 
-            {/* Secondary — neutral glass */}
+            {/* Secondary button */}
             <motion.button
-              whileHover={{ scale: 1.02, y: -1 }}
-              whileTap={{ scale: 0.96 }}
+              whileHover={{ scale: 1.03, y: -2 }}
+              whileTap={{ scale: 0.95 }}
               onClick={() => chooseIntroMode("trial")}
-              className="glass-btn w-full py-3.5 text-[14px] font-semibold text-white border border-cyan-400/30 hover:border-cyan-400/60"
+              className="w-full py-3.5 px-6 rounded-xl font-bold text-[14px] text-white transition-all duration-300"
+              style={{
+                background: "rgba(255,255,255,0.08)",
+                border: "1.5px solid rgba(0,217,255,0.4)",
+                boxShadow: "inset 0 1px 0 rgba(255,255,255,0.1)",
+              }}
             >
               {t("tryFree")}
             </motion.button>
           </motion.div>
-
-
         </motion.div>
       </motion.div>
 
-      {/* Bottom branding */}
+      {/* Bottom branding — modern style */}
       <motion.p
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
-        transition={{ delay: 1.5 }}
-        className="mt-8 text-[11px] font-semibold tracking-[0.15em] uppercase text-cyan-400/60"
+        transition={{ delay: 1.8 }}
+        className="mt-12 text-[12px] font-bold tracking-[0.2em] uppercase text-cyan-400/50 font-['Space_Grotesk']"
       >
         UYGO &middot; {new Date().getFullYear()}
       </motion.p>
