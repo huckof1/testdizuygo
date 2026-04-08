@@ -1,443 +1,219 @@
-import { motion, AnimatePresence } from "framer-motion";
-import { Search, Loader2, MapPin, ChevronDown } from "lucide-react";
-import { useApp } from "@/contexts/AppContext";
-import { useState, useMemo, useCallback, useEffect } from "react";
+import { motion } from "framer-motion";
+import { Search, MapPin, ChevronDown } from "lucide-react";
+import { useState } from "react";
 
 /*
  * FilterPanel — Accordion-style collapsible sections
  * - Each section expands on click
  * - Shows only entered data when collapsed
  * - Compact mobile-first design
- * - Local state for smooth input without lag
  */
 
-const RENTAL_TERM_OPTIONS = [
-  { value: "long", labelKey: "rentalLong" },
-  { value: "short", labelKey: "rentalShort" },
+const CITIES = [
+  "Алматы",
+  "Астана",
+  "Шымкент",
+  "Караганда",
+  "Актобе",
+  "Атырау",
+  "Павлодар",
+  "Усть-Каменогорск",
+  "Кокшетау",
+  "Актау",
 ];
 
-const PAYMENT_PERIOD_OPTIONS = [
-  { value: "monthly", labelKey: "paymentMonthly" },
-  { value: "daily", labelKey: "paymentDaily" },
-  { value: "hourly", labelKey: "paymentHourly" },
+const ROOM_OPTIONS = [
+  { value: "any", label: "Все" },
+  { value: "1", label: "1 комната" },
+  { value: "2", label: "2 комнаты" },
+  { value: "3", label: "3 комнаты" },
+  { value: "4+", label: "4+ комнаты" },
 ];
-
-const PUBLISHED_RANGE_OPTIONS = [
-  { value: "last_30_days", labelKey: "publishedLast30Days" },
-  { value: "today", labelKey: "publishedToday" },
-  { value: "yesterday", labelKey: "publishedYesterday" },
-  { value: "day_before_yesterday", labelKey: "publishedDayBeforeYesterday" },
-  { value: "last_3_days", labelKey: "publishedLast3Days" },
-  { value: "last_7_days", labelKey: "publishedLast7Days" },
-];
-
-function budgetConfigForPeriod(paymentPeriod: string) {
-  if (paymentPeriod === "hourly") {
-    return { step: "100", fromPresets: [3000, 5000, 7000, 10000], toPresets: [5000, 8000, 12000, 15000] };
-  }
-  if (paymentPeriod === "daily") {
-    return { step: "500", fromPresets: [5000, 10000, 15000, 20000], toPresets: [10000, 20000, 30000, 50000] };
-  }
-  return { step: "1000", fromPresets: [50000, 100000, 150000, 200000], toPresets: [150000, 250000, 350000, 500000] };
-}
-
-function formatPreset(value: number): string {
-  if (value >= 1000) return `${Math.round(value / 1000)}k`;
-  return String(value);
-}
 
 const spring = { type: "spring" as const, stiffness: 250, damping: 25 };
 
+interface AccordionSectionProps {
+  title: string;
+  isExpanded: boolean;
+  onToggle: () => void;
+  children: React.ReactNode;
+  summary?: string;
+}
+
+function AccordionSection({ title, isExpanded, onToggle, children, summary }: AccordionSectionProps) {
+  return (
+    <motion.div
+      className="border-b border-white/5 py-3"
+      initial={false}
+    >
+      <motion.button
+        onClick={onToggle}
+        className="w-full flex items-center justify-between py-2 px-2 rounded-lg hover:bg-white/5 transition-colors"
+      >
+        <div className="flex items-center gap-2 text-left">
+          <span className="text-sm font-bold text-cyan-400">{title}</span>
+          {summary && <span className="text-xs text-white/50">{summary}</span>}
+        </div>
+        <motion.div
+          animate={{ rotate: isExpanded ? 180 : 0 }}
+          transition={spring}
+        >
+          <ChevronDown className="w-4 h-4 text-white/40" />
+        </motion.div>
+      </motion.button>
+
+      <motion.div
+        initial={false}
+        animate={{
+          height: isExpanded ? "auto" : 0,
+          opacity: isExpanded ? 1 : 0,
+        }}
+        transition={spring}
+        className="overflow-hidden"
+      >
+        <div className="px-2 py-3 space-y-3">
+          {children}
+        </div>
+      </motion.div>
+    </motion.div>
+  );
+}
+
 export default function FilterPanel() {
-  const { t, meta, profile, updateProfile, runScan, isScanning, roomOptions } = useApp();
   const [expandedSection, setExpandedSection] = useState<string | null>("city");
-  
-  // Local state for smooth input without lag
-  const [localCity, setLocalCity] = useState(profile?.city || "");
-  const [localDistrict, setLocalDistrict] = useState(profile?.district || "");
-  const [localMinPrice, setLocalMinPrice] = useState(profile?.min_price_kzt?.toString() || "");
-  const [localMaxPrice, setLocalMaxPrice] = useState(profile?.max_price_kzt?.toString() || "");
+  const [city, setCity] = useState("");
+  const [minPrice, setMinPrice] = useState("");
+  const [maxPrice, setMaxPrice] = useState("");
+  const [rooms, setRooms] = useState("any");
   const [showCitySuggestions, setShowCitySuggestions] = useState(false);
 
-  const isPaid = profile?.access_mode === "subscription";
-
-  // Sync local state with profile when profile changes
-  useEffect(() => {
-    if (profile) {
-      setLocalCity(profile.city || "");
-      setLocalDistrict(profile.district || "");
-      setLocalMinPrice(profile.min_price_kzt?.toString() || "");
-      setLocalMaxPrice(profile.max_price_kzt?.toString() || "");
-    }
-  }, [profile?.city, profile?.district, profile?.min_price_kzt, profile?.max_price_kzt]);
-
-  const paymentOptions = useMemo(() => {
-    if (profile?.rental_term === "short") return PAYMENT_PERIOD_OPTIONS.filter((o) => o.value !== "monthly");
-    return PAYMENT_PERIOD_OPTIONS.filter((o) => o.value === "monthly");
-  }, [profile?.rental_term]);
-
-  const budgetConfig = useMemo(
-    () => budgetConfigForPeriod(profile?.payment_period || "monthly"),
-    [profile?.payment_period],
-  );
-
-  const citySuggestions = useMemo(() => {
-    if (!meta) return [];
-    const q = localCity.trim().toLowerCase();
-    if (!q) return meta.cities || [];
-    return meta.cities.filter((c) =>
-      [c.code, c.labels.ru, c.labels.kk, c.labels.en].join(" ").toLowerCase().includes(q),
-    );
-  }, [meta, localCity]);
-
-  const currentRoomValue = useMemo(() => {
-    if (!profile) return "any";
-    const match = roomOptions.find((o) => o.min === profile.min_rooms && o.max === profile.max_rooms);
-    return match?.value ?? "any";
-  }, [profile, roomOptions]);
-
-  const handleRoomChange = useCallback((value: string) => {
-    const opt = roomOptions.find((o) => o.value === value);
-    if (opt) updateProfile({ min_rooms: opt.min, max_rooms: opt.max });
-  }, [roomOptions, updateProfile]);
-
-  const handleRentalTermChange = useCallback((value: string) => {
-    const updates: Record<string, unknown> = { rental_term: value };
-    updates.payment_period = value === "short" ? "daily" : "monthly";
-    updateProfile(updates as Partial<typeof profile & object>);
-  }, [updateProfile]);
-
-  const handleCityChange = (value: string) => {
-    setLocalCity(value);
-    setShowCitySuggestions(true);
-    updateProfile({ city: value });
-  };
-
-  const handleDistrictChange = (value: string) => {
-    setLocalDistrict(value);
-    updateProfile({ district: value });
-  };
-
-  const handleMinPriceChange = (value: string) => {
-    setLocalMinPrice(value);
-    updateProfile({ min_price_kzt: value ? Number(value) : null });
-  };
-
-  const handleMaxPriceChange = (value: string) => {
-    setLocalMaxPrice(value);
-    updateProfile({ max_price_kzt: value ? Number(value) : null });
-  };
-
-  if (!profile || !meta) return null;
-
-  const AccordionSection = ({ id, title, children, summary }: { id: string; title: string; children: React.ReactNode; summary?: string }) => {
-    const isExpanded = expandedSection === id;
-    return (
-      <motion.div
-        initial={{ opacity: 0, y: 10 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ ...spring, delay: 0.05 }}
-        className="glass-panel overflow-hidden"
-      >
-        <motion.button
-          onClick={() => setExpandedSection(isExpanded ? null : id)}
-          className="w-full p-3.5 flex items-center justify-between hover:bg-white/5 transition-colors"
-        >
-          <div className="flex items-center gap-2 text-left">
-            <span className="text-sm font-semibold text-cyan-400">{title}</span>
-            {summary && !isExpanded && <span className="text-xs text-white/60">{summary}</span>}
-          </div>
-          <motion.div
-            animate={{ rotate: isExpanded ? 180 : 0 }}
-            transition={{ duration: 0.2 }}
-          >
-            <ChevronDown className="w-4 h-4 text-cyan-400" />
-          </motion.div>
-        </motion.button>
-
-        <AnimatePresence>
-          {isExpanded && (
-            <motion.div
-              initial={{ height: 0, opacity: 0 }}
-              animate={{ height: "auto", opacity: 1 }}
-              exit={{ height: 0, opacity: 0 }}
-              transition={{ duration: 0.2 }}
-              className="overflow-hidden border-t border-white/10"
-            >
-              <div className="p-3.5 flex flex-col gap-2.5">
-                {children}
-              </div>
-            </motion.div>
-          )}
-        </AnimatePresence>
-      </motion.div>
-    );
-  };
+  const citySuggestions = city.trim()
+    ? CITIES.filter(c => c.toLowerCase().includes(city.toLowerCase()))
+    : CITIES;
 
   return (
     <motion.section
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      transition={{ duration: 0.4 }}
-      className="relative pb-24 px-4 h-[100dvh] flex flex-col"
+      initial={{ opacity: 0, y: 20 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={spring}
+      className="relative pt-6 pb-32 px-4"
     >
-      {/* Header */}
-      <motion.div
-        initial={{ y: 20, opacity: 0 }}
-        animate={{ y: 0, opacity: 1 }}
-        transition={{ ...spring, delay: 0.1 }}
-        className="pt-4 pb-3 relative z-10"
-      >
-        <p className="text-[10px] font-bold tracking-[0.15em] uppercase text-cyan-400/80">{t("filterKicker")}</p>
-        <h2 className="mt-1 text-[22px] font-extrabold tracking-[-0.03em] leading-tight text-cyan-400">
-          {t("filterTitle")}
+      <div className="space-y-1 mb-6">
+        <h2 className="text-xl font-black" style={{
+          background: "linear-gradient(135deg, #00d9ff 0%, #0099cc 100%)",
+          WebkitBackgroundClip: "text",
+          WebkitTextFillColor: "transparent",
+          backgroundClip: "text",
+        }}>
+          Настройка поиска
         </h2>
-      </motion.div>
-
-      <div className="relative z-10 flex flex-col gap-2 flex-1 overflow-y-auto scrollbar-none">
-        {/* City */}
-        <AccordionSection
-          id="city"
-          title={t("cityField")}
-          summary={profile.city ? `${profile.city}${profile.district ? `, ${profile.district}` : ""}` : undefined}
-        >
-          <div className="flex flex-col gap-2">
-            <div className="relative">
-              <input
-                type="text"
-                className="glass-input w-full text-sm"
-                placeholder={t("cityPlaceholder")}
-                value={localCity}
-                onChange={(e) => handleCityChange(e.target.value)}
-                onFocus={() => setShowCitySuggestions(true)}
-                autoComplete="off"
-              />
-
-              <AnimatePresence>
-                {showCitySuggestions && citySuggestions.length > 0 && (
-                  <motion.div
-                    initial={{ opacity: 0, y: -8, scale: 0.98 }}
-                    animate={{ opacity: 1, y: 0, scale: 1 }}
-                    exit={{ opacity: 0, y: -8, scale: 0.98 }}
-                    transition={spring}
-                    className="absolute top-full left-0 right-0 mt-1 z-50 glass-panel p-1.5 max-h-[400px] overflow-y-auto scrollbar-thin scrollbar-thumb-cyan-400/50 scrollbar-track-transparent rounded-lg"
-                  >
-                    {citySuggestions.map((city) => {
-                      const label = city.labels.ru || city.labels.en || city.code;
-                      return (
-                        <motion.button
-                          key={city.code}
-                          whileTap={{ scale: 0.97 }}
-                          className="w-full text-left px-3 py-2 rounded-lg text-xs font-medium hover:bg-[oklch(1_0_0/6%)] transition-colors"
-                          onClick={() => { 
-                            setLocalCity(label); 
-                            updateProfile({ city: label }); 
-                            setShowCitySuggestions(false); 
-                          }}
-                        >
-                          {label}
-                        </motion.button>
-                      );
-                    })}
-                  </motion.div>
-                )}
-              </AnimatePresence>
-            </div>
-
-            <input
-              type="text"
-              className="glass-input w-full text-sm"
-              placeholder={t("districtPlaceholder")}
-              value={localDistrict}
-              onChange={(e) => handleDistrictChange(e.target.value)}
-              autoComplete="off"
-            />
-          </div>
-        </AccordionSection>
-
-        {/* Rental term + Payment period */}
-        <AccordionSection
-          id="rental"
-          title={t("rentalTermField")}
-          summary={`${t(profile.rental_term === "short" ? "rentalShort" : "rentalLong")} • ${t(profile.payment_period === "monthly" ? "paymentMonthly" : profile.payment_period === "daily" ? "paymentDaily" : "paymentHourly")}`}
-        >
-          <div className="flex flex-col gap-2.5">
-            <div className="flex gap-2">
-              {RENTAL_TERM_OPTIONS.map((opt) => (
-                <motion.button
-                  key={opt.value}
-                  whileTap={{ scale: 0.93 }}
-                  whileHover={{ scale: 1.04 }}
-                  onClick={() => handleRentalTermChange(opt.value)}
-                  className={`glass-chip flex-1 justify-center py-2 font-semibold text-xs ${profile.rental_term === opt.value ? "active" : ""}`}
-                >
-                  {t(opt.labelKey)}
-                </motion.button>
-              ))}
-            </div>
-
-            <div className="flex gap-2">
-              {paymentOptions.map((opt) => (
-                <motion.button
-                  key={opt.value}
-                  whileTap={{ scale: 0.93 }}
-                  whileHover={{ scale: 1.04 }}
-                  onClick={() => updateProfile({ payment_period: opt.value })}
-                  className={`glass-chip flex-1 justify-center py-2 font-semibold text-xs ${profile.payment_period === opt.value ? "active" : ""}`}
-                >
-                  {t(opt.labelKey)}
-                </motion.button>
-              ))}
-            </div>
-          </div>
-        </AccordionSection>
-
-        {/* Price range */}
-        <AccordionSection
-          id="price"
-          title={t("priceFromField")}
-          summary={`${localMinPrice ? formatPreset(Number(localMinPrice)) : "—"} — ${localMaxPrice ? formatPreset(Number(localMaxPrice)) : "—"}`}
-        >
-          <div className="flex gap-2">
-            <div className="flex-1 flex flex-col gap-1.5">
-              <input
-                type="number"
-                className="glass-input font-mono text-xs"
-                step={budgetConfig.step}
-                placeholder={t("priceFromField")}
-                value={localMinPrice}
-                onChange={(e) => handleMinPriceChange(e.target.value)}
-                autoComplete="off"
-              />
-              <div className="flex flex-wrap gap-1">
-                {budgetConfig.fromPresets.map((v) => (
-                  <motion.button
-                    key={v}
-                    whileTap={{ scale: 0.93 }}
-                    className={`glass-chip text-xs font-mono py-1.5 px-2 ${profile.min_price_kzt === v ? "active" : ""}`}
-                    onClick={() => { setLocalMinPrice(v.toString()); updateProfile({ min_price_kzt: v }); }}
-                  >
-                    {formatPreset(v)}
-                  </motion.button>
-                ))}
-              </div>
-            </div>
-            <div className="flex-1 flex flex-col gap-1.5">
-              <input
-                type="number"
-                className="glass-input font-mono text-xs"
-                step={budgetConfig.step}
-                placeholder={t("priceToField")}
-                value={localMaxPrice}
-                onChange={(e) => handleMaxPriceChange(e.target.value)}
-                autoComplete="off"
-              />
-              <div className="flex flex-wrap gap-1">
-                {budgetConfig.toPresets.map((v) => (
-                  <motion.button
-                    key={v}
-                    whileTap={{ scale: 0.93 }}
-                    className={`glass-chip text-xs font-mono py-1.5 px-2 ${profile.max_price_kzt === v ? "active" : ""}`}
-                    onClick={() => { setLocalMaxPrice(v.toString()); updateProfile({ max_price_kzt: v }); }}
-                  >
-                    {formatPreset(v)}
-                  </motion.button>
-                ))}
-              </div>
-            </div>
-          </div>
-        </AccordionSection>
-
-        {/* Freshness (paid only) */}
-        {isPaid && (
-          <AccordionSection
-            id="freshness"
-            title={t("freshnessField")}
-            summary={profile.published_range ? t(PUBLISHED_RANGE_OPTIONS.find(o => o.value === profile.published_range)?.labelKey || "publishedAny") : undefined}
-          >
-            <div className="flex flex-wrap gap-1.5">
-              {PUBLISHED_RANGE_OPTIONS.map((opt) => (
-                <motion.button
-                  key={opt.value}
-                  whileTap={{ scale: 0.93 }}
-                  onClick={() => updateProfile({ published_range: opt.value })}
-                  className={`glass-chip text-xs py-1.5 px-2 ${profile.published_range === opt.value ? "active" : ""}`}
-                >
-                  {t(opt.labelKey)}
-                </motion.button>
-              ))}
-            </div>
-          </AccordionSection>
-        )}
-
-        {/* Rooms */}
-        <AccordionSection
-          id="rooms"
-          title={t("roomsField")}
-          summary={`${roomOptions.find(o => o.value === currentRoomValue)?.labelKey ? t(roomOptions.find(o => o.value === currentRoomValue)!.labelKey) : t("anyRooms")}`}
-        >
-          <div className="grid grid-cols-3 gap-2">
-            {roomOptions.map((opt) => (
-              <motion.button
-                key={opt.value}
-                whileTap={{ scale: 0.93 }}
-                whileHover={{ scale: 1.05, y: -2 }}
-                onClick={() => handleRoomChange(opt.value)}
-                className={`glass-chip justify-center py-2 font-semibold text-xs transition-all duration-300 ${
-                  currentRoomValue === opt.value
-                    ? "active bg-gradient-to-r from-cyan-500 to-cyan-400 text-gray-900 shadow-lg shadow-cyan-500/40"
-                    : "hover:bg-white/15 hover:border-cyan-400/50"
-                }`}
-                style={{
-                  background:
-                    currentRoomValue === opt.value
-                      ? "linear-gradient(135deg, #00d9ff 0%, #00b8d4 100%)"
-                      : undefined,
-                }}
-              >
-                {t(opt.labelKey)}
-              </motion.button>
-            ))}
-          </div>
-        </AccordionSection>
-
-        {/* Scan button */}
-        <motion.div
-          initial={{ y: 20, opacity: 0 }}
-          animate={{ y: 0, opacity: 1 }}
-          transition={{ ...spring, delay: 0.35 }}
-          className="mt-auto pt-2"
-        >
-          <motion.button
-            whileHover={{ scale: 1.02 }}
-            whileTap={{ scale: 0.97 }}
-            onClick={runScan}
-            disabled={isScanning}
-            className="glass-btn glass-btn-primary w-full flex items-center justify-center gap-2 min-h-[48px] text-sm relative overflow-hidden"
-          >
-            {/* Shimmer sweep */}
-            <motion.div
-              className="absolute inset-0 pointer-events-none"
-              style={{
-                background: "linear-gradient(105deg, transparent 40%, rgba(255,255,255,0.2) 50%, transparent 60%)",
-              }}
-              animate={{ x: ["-100%", "200%"] }}
-              transition={{ duration: 2.5, repeat: Infinity, repeatDelay: 3, ease: "easeInOut" }}
-            />
-            {isScanning ? (
-              <>
-                <Loader2 className="w-4 h-4 animate-spin relative z-10" />
-                <span className="relative z-10">{t("scanning")}</span>
-              </>
-            ) : (
-              <>
-                <Search className="w-4 h-4 relative z-10" />
-                <span className="relative z-10">{t("scan")}</span>
-              </>
-            )}
-          </motion.button>
-        </motion.div>
       </div>
+
+      {/* City Section */}
+      <AccordionSection
+        title="Город"
+        isExpanded={expandedSection === "city"}
+        onToggle={() => setExpandedSection(expandedSection === "city" ? null : "city")}
+        summary={city || "Выберите"}
+      >
+        <div className="relative space-y-2">
+          <input
+            type="text"
+            value={city}
+            onChange={(e) => setCity(e.target.value)}
+            onFocus={() => setShowCitySuggestions(true)}
+            placeholder="Введите город..."
+            className="w-full px-3 py-2 rounded-lg bg-white/5 border border-white/10 text-white text-sm placeholder-white/30 focus:outline-none focus:border-cyan-400/50"
+          />
+          {showCitySuggestions && (
+            <div className="absolute top-full left-0 right-0 mt-1 bg-black border border-white/10 rounded-lg overflow-hidden z-50 max-h-60 overflow-y-auto">
+              {citySuggestions.map((c) => (
+                <button
+                  key={c}
+                  onClick={() => {
+                    setCity(c);
+                    setShowCitySuggestions(false);
+                    setExpandedSection(null);
+                  }}
+                  className="w-full px-3 py-2 text-left text-sm text-white hover:bg-white/10 transition-colors"
+                >
+                  {c}
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
+      </AccordionSection>
+
+      {/* Price Section */}
+      <AccordionSection
+        title="Цена"
+        isExpanded={expandedSection === "price"}
+        onToggle={() => setExpandedSection(expandedSection === "price" ? null : "price")}
+        summary={minPrice || maxPrice ? `${minPrice || "0"} - ${maxPrice || "∞"}` : "Любая"}
+      >
+        <div className="space-y-2">
+          <input
+            type="number"
+            value={minPrice}
+            onChange={(e) => setMinPrice(e.target.value)}
+            placeholder="От"
+            className="w-full px-3 py-2 rounded-lg bg-white/5 border border-white/10 text-white text-sm placeholder-white/30 focus:outline-none focus:border-cyan-400/50"
+          />
+          <input
+            type="number"
+            value={maxPrice}
+            onChange={(e) => setMaxPrice(e.target.value)}
+            placeholder="До"
+            className="w-full px-3 py-2 rounded-lg bg-white/5 border border-white/10 text-white text-sm placeholder-white/30 focus:outline-none focus:border-cyan-400/50"
+          />
+        </div>
+      </AccordionSection>
+
+      {/* Rooms Section */}
+      <AccordionSection
+        title="Комнаты"
+        isExpanded={expandedSection === "rooms"}
+        onToggle={() => setExpandedSection(expandedSection === "rooms" ? null : "rooms")}
+        summary={ROOM_OPTIONS.find(r => r.value === rooms)?.label}
+      >
+        <div className="grid grid-cols-3 gap-2">
+          {ROOM_OPTIONS.map((opt) => (
+            <motion.button
+              key={opt.value}
+              whileHover={{ scale: 1.05 }}
+              whileTap={{ scale: 0.95 }}
+              onClick={() => {
+                setRooms(opt.value);
+                setExpandedSection(null);
+              }}
+              className="py-2 rounded-lg text-xs font-bold transition-all"
+              style={{
+                background: rooms === opt.value ? "linear-gradient(135deg, #00d9ff 0%, #0099cc 100%)" : "rgba(255,255,255,0.05)",
+                color: rooms === opt.value ? "#000" : "#fff",
+                border: rooms === opt.value ? "none" : "1px solid rgba(255,255,255,0.1)",
+              }}
+            >
+              {opt.label}
+            </motion.button>
+          ))}
+        </div>
+      </AccordionSection>
+
+      {/* Search Button */}
+      <motion.button
+        whileHover={{ scale: 1.02 }}
+        whileTap={{ scale: 0.98 }}
+        className="w-full mt-6 py-3 rounded-lg font-bold text-base flex items-center justify-center gap-2 transition-all"
+        style={{
+          background: "linear-gradient(135deg, #00d9ff 0%, #0099cc 100%)",
+          color: "#000",
+          boxShadow: "0 0 20px rgba(0,217,255,0.3)",
+        }}
+      >
+        <Search className="w-4 h-4" />
+        Поиск
+      </motion.button>
     </motion.section>
   );
 }
