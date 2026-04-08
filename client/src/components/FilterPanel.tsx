@@ -158,20 +158,24 @@ export default function FilterPanel() {
           <div className="flex flex-col gap-2">
             <div className="relative">
               <input
+                key="city-input"
                 type="text"
                 className="glass-input w-full text-sm"
                 placeholder={t("cityPlaceholder")}
                 value={profile.city || ""}
                 onChange={(e) => updateProfile({ city: e.target.value })}
+                autoComplete="off"
               />
             </div>
 
             <input
+              key="district-input"
               type="text"
               className="glass-input w-full text-sm"
               placeholder={t("districtPlaceholder")}
               value={profile.district || ""}
               onChange={(e) => updateProfile({ district: e.target.value })}
+              autoComplete="off"
             />
 
           </div>
@@ -223,12 +227,14 @@ export default function FilterPanel() {
           <div className="flex gap-2">
             <div className="flex-1 flex flex-col gap-1.5">
               <input
+                key="min-price-input"
                 type="number"
                 className="glass-input font-mono text-xs"
                 step={budgetConfig.step}
                 placeholder={t("priceFromField")}
                 value={profile.min_price_kzt ?? ""}
                 onChange={(e) => updateProfile({ min_price_kzt: e.target.value ? Number(e.target.value) : null })}
+                autoComplete="off"
               />
               <div className="flex flex-wrap gap-1">
                 {budgetConfig.fromPresets.map((v) => (
@@ -245,12 +251,14 @@ export default function FilterPanel() {
             </div>
             <div className="flex-1 flex flex-col gap-1.5">
               <input
+                key="max-price-input"
                 type="number"
                 className="glass-input font-mono text-xs"
                 step={budgetConfig.step}
                 placeholder={t("priceToField")}
                 value={profile.max_price_kzt ?? ""}
                 onChange={(e) => updateProfile({ max_price_kzt: e.target.value ? Number(e.target.value) : null })}
+                autoComplete="off"
               />
               <div className="flex flex-wrap gap-1">
                 {budgetConfig.toPresets.map((v) => (
