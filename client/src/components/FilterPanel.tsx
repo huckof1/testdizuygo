@@ -1,13 +1,14 @@
 import { motion, AnimatePresence } from "framer-motion";
 import { Search, Loader2, MapPin, ChevronDown } from "lucide-react";
 import { useApp } from "@/contexts/AppContext";
-import { useState, useMemo, useCallback } from "react";
+import { useState, useMemo, useCallback, useEffect } from "react";
 
 /*
  * FilterPanel — Accordion-style collapsible sections
  * - Each section expands on click
  * - Shows only entered data when collapsed
  * - Compact mobile-first design
+ * - Local state for smooth input without lag
  */
 
 const RENTAL_TERM_OPTIONS = [
@@ -50,8 +51,25 @@ const spring = { type: "spring" as const, stiffness: 250, damping: 25 };
 export default function FilterPanel() {
   const { t, meta, profile, updateProfile, runScan, isScanning, roomOptions } = useApp();
   const [expandedSection, setExpandedSection] = useState<string | null>("city");
+  
+  // Local state for smooth input without lag
+  const [localCity, setLocalCity] = useState(profile?.city || "");
+  const [localDistrict, setLocalDistrict] = useState(profile?.district || "");
+  const [localMinPrice, setLocalMinPrice] = useState(profile?.min_price_kzt?.toString() || "");
+  const [localMaxPrice, setLocalMaxPrice] = useState(profile?.max_price_kzt?.toString() || "");
+  const [showCitySuggestions, setShowCitySuggestions] = useState(false);
 
   const isPaid = profile?.access_mode === "subscription";
+
+  // Sync local state with profile when profile changes
+  useEffect(() => {
+    if (profile) {
+      setLocalCity(profile.city || "");
+      setLocalDistrict(profile.district || "");
+      setLocalMinPrice(profile.min_price_kzt?.toString() || "");
+      setLocalMaxPrice(profile.max_price_kzt?.toString() || "");
+    }
+  }, [profile?.city, profile?.district, profile?.min_price_kzt, profile?.max_price_kzt]);
 
   const paymentOptions = useMemo(() => {
     if (profile?.rental_term === "short") return PAYMENT_PERIOD_OPTIONS.filter((o) => o.value !== "monthly");
@@ -63,7 +81,14 @@ export default function FilterPanel() {
     [profile?.payment_period],
   );
 
-
+  const citySuggestions = useMemo(() => {
+    if (!meta) return [];
+    const q = localCity.trim().toLowerCase();
+    if (!q) return meta.popular_cities || meta.cities.slice(0, 8);
+    return meta.cities.filter((c) =>
+      [c.code, c.labels.ru, c.labels.kk, c.labels.en].join(" ").toLowerCase().includes(q),
+    ).slice(0, 8);
+  }, [meta, localCity]);
 
   const currentRoomValue = useMemo(() => {
     if (!profile) return "any";
@@ -81,6 +106,27 @@ export default function FilterPanel() {
     updates.payment_period = value === "short" ? "daily" : "monthly";
     updateProfile(updates as Partial<typeof profile & object>);
   }, [updateProfile]);
+
+  const handleCityChange = (value: string) => {
+    setLocalCity(value);
+    setShowCitySuggestions(true);
+    updateProfile({ city: value });
+  };
+
+  const handleDistrictChange = (value: string) => {
+    setLocalDistrict(value);
+    updateProfile({ district: value });
+  };
+
+  const handleMinPriceChange = (value: string) => {
+    setLocalMinPrice(value);
+    updateProfile({ min_price_kzt: value ? Number(value) : null });
+  };
+
+  const handleMaxPriceChange = (value: string) => {
+    setLocalMaxPrice(value);
+    updateProfile({ max_price_kzt: value ? Number(value) : null });
+  };
 
   if (!profile || !meta) return null;
 
@@ -158,26 +204,54 @@ export default function FilterPanel() {
           <div className="flex flex-col gap-2">
             <div className="relative">
               <input
-                key="city-input"
                 type="text"
                 className="glass-input w-full text-sm"
                 placeholder={t("cityPlaceholder")}
-                value={profile.city || ""}
-                onChange={(e) => updateProfile({ city: e.target.value })}
+                value={localCity}
+                onChange={(e) => handleCityChange(e.target.value)}
+                onFocus={() => setShowCitySuggestions(true)}
                 autoComplete="off"
               />
+
+              <AnimatePresence>
+                {showCitySuggestions && citySuggestions.length > 0 && (
+                  <motion.div
+                    initial={{ opacity: 0, y: -8, scale: 0.98 }}
+                    animate={{ opacity: 1, y: 0, scale: 1 }}
+                    exit={{ opacity: 0, y: -8, scale: 0.98 }}
+                    transition={spring}
+                    className="absolute top-full left-0 right-0 mt-1 z-30 glass-panel p-1.5 max-h-[180px] overflow-y-auto scrollbar-none"
+                  >
+                    {citySuggestions.map((city) => {
+                      const label = city.labels.ru || city.labels.en || city.code;
+                      return (
+                        <motion.button
+                          key={city.code}
+                          whileTap={{ scale: 0.97 }}
+                          className="w-full text-left px-3 py-2 rounded-lg text-xs font-medium hover:bg-[oklch(1_0_0/6%)] transition-colors"
+                          onClick={() => { 
+                            setLocalCity(label); 
+                            updateProfile({ city: label }); 
+                            setShowCitySuggestions(false); 
+                          }}
+                        >
+                          {label}
+                        </motion.button>
+                      );
+                    })}
+                  </motion.div>
+                )}
+              </AnimatePresence>
             </div>
 
             <input
-              key="district-input"
               type="text"
               className="glass-input w-full text-sm"
               placeholder={t("districtPlaceholder")}
-              value={profile.district || ""}
-              onChange={(e) => updateProfile({ district: e.target.value })}
+              value={localDistrict}
+              onChange={(e) => handleDistrictChange(e.target.value)}
               autoComplete="off"
             />
-
           </div>
         </AccordionSection>
 
@@ -222,18 +296,17 @@ export default function FilterPanel() {
         <AccordionSection
           id="price"
           title={t("priceFromField")}
-          summary={`${profile.min_price_kzt ? formatPreset(profile.min_price_kzt) : "—"} — ${profile.max_price_kzt ? formatPreset(profile.max_price_kzt) : "—"}`}
+          summary={`${localMinPrice ? formatPreset(Number(localMinPrice)) : "—"} — ${localMaxPrice ? formatPreset(Number(localMaxPrice)) : "—"}`}
         >
           <div className="flex gap-2">
             <div className="flex-1 flex flex-col gap-1.5">
               <input
-                key="min-price-input"
                 type="number"
                 className="glass-input font-mono text-xs"
                 step={budgetConfig.step}
                 placeholder={t("priceFromField")}
-                value={profile.min_price_kzt ?? ""}
-                onChange={(e) => updateProfile({ min_price_kzt: e.target.value ? Number(e.target.value) : null })}
+                value={localMinPrice}
+                onChange={(e) => handleMinPriceChange(e.target.value)}
                 autoComplete="off"
               />
               <div className="flex flex-wrap gap-1">
@@ -242,7 +315,7 @@ export default function FilterPanel() {
                     key={v}
                     whileTap={{ scale: 0.93 }}
                     className={`glass-chip text-xs font-mono py-1.5 px-2 ${profile.min_price_kzt === v ? "active" : ""}`}
-                    onClick={() => updateProfile({ min_price_kzt: v })}
+                    onClick={() => { setLocalMinPrice(v.toString()); updateProfile({ min_price_kzt: v }); }}
                   >
                     {formatPreset(v)}
                   </motion.button>
@@ -251,13 +324,12 @@ export default function FilterPanel() {
             </div>
             <div className="flex-1 flex flex-col gap-1.5">
               <input
-                key="max-price-input"
                 type="number"
                 className="glass-input font-mono text-xs"
                 step={budgetConfig.step}
                 placeholder={t("priceToField")}
-                value={profile.max_price_kzt ?? ""}
-                onChange={(e) => updateProfile({ max_price_kzt: e.target.value ? Number(e.target.value) : null })}
+                value={localMaxPrice}
+                onChange={(e) => handleMaxPriceChange(e.target.value)}
                 autoComplete="off"
               />
               <div className="flex flex-wrap gap-1">
@@ -266,7 +338,7 @@ export default function FilterPanel() {
                     key={v}
                     whileTap={{ scale: 0.93 }}
                     className={`glass-chip text-xs font-mono py-1.5 px-2 ${profile.max_price_kzt === v ? "active" : ""}`}
-                    onClick={() => updateProfile({ max_price_kzt: v })}
+                    onClick={() => { setLocalMaxPrice(v.toString()); updateProfile({ max_price_kzt: v }); }}
                   >
                     {formatPreset(v)}
                   </motion.button>
