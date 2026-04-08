@@ -90,7 +90,7 @@ export default function FilterPanel() {
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       transition={{ duration: 0.4 }}
-      className="relative pb-32 px-5"
+      className="relative pb-24 px-4 h-[100dvh] flex flex-col"
     >
       {/* Background handled by AnimatedBackground in Home.tsx */}
 
@@ -99,26 +99,26 @@ export default function FilterPanel() {
         initial={{ y: 20, opacity: 0 }}
         animate={{ y: 0, opacity: 1 }}
         transition={{ ...spring, delay: 0.1 }}
-        className="pt-8 pb-6 relative z-10"
+        className="pt-4 pb-3 relative z-10"
       >
-        <p className="text-[11px] font-bold tracking-[0.2em] uppercase text-cyan-400/80">{t("filterKicker")}</p>
-        <h2 className="mt-2 text-[28px] font-extrabold tracking-[-0.03em] leading-tight text-cyan-400">
+        <p className="text-[10px] font-bold tracking-[0.15em] uppercase text-cyan-400/80">{t("filterKicker")}</p>
+        <h2 className="mt-1 text-[22px] font-extrabold tracking-[-0.03em] leading-tight text-cyan-400">
           {t("filterTitle")}
         </h2>
       </motion.div>
 
-      <div className="relative z-10 flex flex-col gap-5">
+      <div className="relative z-10 flex flex-col gap-3 flex-1 overflow-y-auto scrollbar-none">
         {/* City */}
         <motion.div
           initial={{ y: 20, opacity: 0 }}
           animate={{ y: 0, opacity: 1 }}
           transition={{ ...spring, delay: 0.15 }}
-          className="glass-panel p-5"
+          className="glass-panel p-3.5"
         >
-          <div className="relative z-10 flex flex-col gap-3">
-            <div className="flex items-center gap-2">
-              <MapPin className="w-4 h-4 text-cyan-400" />
-              <label className="text-sm font-semibold text-[oklch(0.7_0.015_260)]">{t("cityField")}</label>
+          <div className="relative z-10 flex flex-col gap-2">
+            <div className="flex items-center gap-1.5">
+              <MapPin className="w-3.5 h-3.5 text-cyan-400" />
+              <label className="text-xs font-semibold text-[oklch(0.7_0.015_260)]">{t("cityField")}</label>
             </div>
             <div className="relative">
               <input
